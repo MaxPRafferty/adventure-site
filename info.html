@@ -6,15 +6,118 @@
     <title>Adventure Site Info</title>
   </head>
   <body>
-    <h1>Adventure Site Info</h1>
-    <p>
-      This page is not part of the game shell. It is a regular same-origin HTML
-      page at /info.html.
-    </p>
-    <p>
-      The in-game "Same-Origin Info" sprite loads this page through its url field,
-      so the CRT console exercises the URL content path without relying on a remote
-      domain or CORS behavior.
-    </p>
+    <main>
+      <article>
+        <header>
+          <h1>Adventure Site Info</h1>
+          <p>
+            This page is not part of the game shell. It is a regular same-origin
+            HTML page at <code>/info.html</code>.
+          </p>
+        </header>
+
+        <section>
+          <h2>Same-Origin URL Test</h2>
+          <p>
+            The in-game <strong>Same-Origin Info</strong> sprite loads this page
+            through its <code>url</code> field, so the CRT console exercises the
+            URL content path without relying on a remote domain or CORS behavior.
+          </p>
+          <p>
+            This paragraph includes <em>emphasis</em>, <strong>strong text</strong>,
+            <mark>marked text</mark>, <abbr title="HyperText Markup Language">HTML</abbr>,
+            and an inline <a href="room.json">link to the archive room config</a>.
+          </p>
+        </section>
+
+        <figure>
+          <img
+            src="sprites/goblin.png"
+            alt="Pixel art goblin NPC named Grib"
+            width="128"
+            height="128"
+          >
+          <figcaption>Grib, enlarged from the same sprite used by the NPC system.</figcaption>
+        </figure>
+
+        <section>
+          <h2>Things to Inspect</h2>
+          <ul>
+            <li>Headings should become readable text.</li>
+            <li>Lists should retain useful line breaks.</li>
+            <li>Images should contribute their alt text in the browser view.</li>
+          </ul>
+
+          <ol>
+            <li>Walk to the Same-Origin Info sprite.</li>
+            <li>Press E.</li>
+            <li>Check that the CRT console remains readable.</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>Room Manifest</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>world.json</td>
+                <td>Main room and starting location</td>
+              </tr>
+              <tr>
+                <td>room.json</td>
+                <td>Archive room reached through a door</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <blockquote>
+          <p>
+            "Doors are just config with ambition."
+          </p>
+          <cite>Mog, archive goblin</cite>
+        </blockquote>
+
+        <pre><code>{
+  "type": "goblin",
+  "name": "Grib",
+  "phrases": ["Grib patrols this hallway."]
+}</code></pre>
+
+        <details>
+          <summary>Additional console test content</summary>
+          <p>
+            This hidden-by-default browser section still exists in the DOM and is
+            useful for testing how extracted page text handles disclosure content.
+          </p>
+        </details>
+
+        <form>
+          <fieldset>
+            <legend>Non-game form controls</legend>
+            <label>
+              <input type="checkbox" checked>
+              Same-origin fetch works
+            </label>
+            <label>
+              Test note
+              <input type="text" value="Rendered as ordinary page text">
+            </label>
+          </fieldset>
+        </form>
+
+        <footer>
+          <p>
+            Last updated for the multi-room and NPC console test page.
+          </p>
+        </footer>
+      </article>
+    </main>
   </body>
 </html>
