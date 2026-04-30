@@ -155,6 +155,17 @@ Added first-class NPC config support:
 - NPC names appear when the player looks at them
 - Added example goblin NPC with `sprites/goblin.png`
 
+### Multi-Room Doors — 2026-04-30
+
+Expanded the world model:
+
+- Any `world.json`-shaped JSON file can now be loaded as a room
+- Added `doors` config entries for integer map tiles
+- Door interaction loads the target room and moves the player to the target coordinate
+- Door target can optionally set player direction
+- Added `room.json` as a second room example
+- Added `textures/door.png` and used map tile value `3` for visible door tiles
+
 ## What Has NOT Been Done
 
 - No git remote configured

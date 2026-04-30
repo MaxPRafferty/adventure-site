@@ -17,6 +17,7 @@ describe("loadConfig", () => {
       textures: ["textures/brick.png"],
       sprites: [{ x: 1.5, y: 1.5, label: "Example", content: "Hello world" }],
       npcs: [{ x: 1.5, y: 1.5, name: "Goblin", icon: "sprites/goblin.png" }],
+      doors: [{ x: 1, y: 0, label: "Door", room: "room.json", target: { x: 1.5, y: 1.5, dir: 1 } }],
       player: { x: 1.5, y: 1.5, dir: 0.25 },
       settings: { renderWidth: 160, moveSpeed: 4 }
     });
@@ -28,6 +29,8 @@ describe("loadConfig", () => {
     assert.equal(config.sprites[0].label, "Example");
     assert.equal(config.npcs[0].name, "Goblin");
     assert.equal(config.npcs[0].icon, "sprites/goblin.png");
+    assert.equal(config.doors[0].room, "room.json");
+    assert.deepEqual(config.doors[0].target, { x: 1.5, y: 1.5, dir: 1 });
     assert.equal(config.player.dir, 0.25);
     assert.equal(config.settings.renderWidth, 160);
     assert.equal(config.settings.renderHeight, 200);
@@ -45,6 +48,7 @@ describe("loadConfig", () => {
     assert.deepEqual(config.textures, []);
     assert.deepEqual(config.sprites, []);
     assert.deepEqual(config.npcs, []);
+    assert.deepEqual(config.doors, []);
     assert.deepEqual(config.settings, {
       renderWidth: 320,
       renderHeight: 200,
@@ -132,6 +136,31 @@ describe("loadConfig", () => {
     assert.equal(config.npcs[0].icon, "sprites/goblin.png");
     assert.deepEqual(config.npcs[0].phrases, ["Base phrase", "Extra phrase"]);
     assert.deepEqual(config.npcs[0].path, [{ x: 1.5, y: 1.5 }, { x: 1.5, y: 1.5 }]);
+  });
+
+  test("door entries validate map tile and target room", async () => {
+    mockJsonFetch({
+      map: closedMap(),
+      player: { x: 1.5, y: 1.5 },
+      doors: [{ x: 1, y: 0, room: "room.json", target: { x: 1.5, y: 1.5 } }]
+    });
+
+    const config = await loadConfig("door.json");
+
+    assert.equal(config.doors[0].label, "Door");
+    assert.equal(config.doors[0].room, "room.json");
+    assert.deepEqual(config.doors[0].target, { x: 1.5, y: 1.5, dir: undefined });
+
+    mockJsonFetch({
+      map: closedMap(),
+      player: { x: 1.5, y: 1.5 },
+      doors: [{ x: 1, y: 1, room: "room.json", target: { x: 1.5, y: 1.5 } }]
+    });
+
+    await assert.rejects(
+      () => loadConfig("bad-door.json"),
+      /Door 0 must be placed on a non-empty map tile/
+    );
   });
 });
 

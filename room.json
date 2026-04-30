@@ -1,0 +1,66 @@
+{
+  "map": [
+    [1, 1, 1, 1, 3, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 2, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 2, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 2, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1]
+  ],
+  "textures": ["textures/brick.png", "textures/stone.png", "textures/door.png"],
+  "sprites": [
+    {
+      "x": 2.5,
+      "y": 4.5,
+      "label": "Archive Note",
+      "content": "This text lives in room.json, a separate room file with the same structure as world.json."
+    },
+    {
+      "x": 6.5,
+      "y": 1.5,
+      "label": "Room Manual",
+      "content": "Door entries use integer map coordinates plus a target room and target player coordinate. Press E near a door tile to change rooms."
+    }
+  ],
+  "npcTypes": {
+    "goblin": {
+      "name": "Goblin",
+      "icon": "sprites/goblin.png",
+      "phrases": [
+        "This room smells like old JSON.",
+        "Doors are just config with ambition."
+      ]
+    }
+  },
+  "npcs": [
+    {
+      "x": 5.5,
+      "y": 4.5,
+      "type": "goblin",
+      "name": "Mog",
+      "phrases": ["Mog guards the archive."]
+    }
+  ],
+  "doors": [
+    {
+      "x": 4,
+      "y": 0,
+      "label": "Back to Main Room",
+      "room": "world.json",
+      "target": { "x": 4.5, "y": 5.5, "dir": -1.5708 }
+    }
+  ],
+  "player": {
+    "x": 4.5,
+    "y": 1.5,
+    "dir": 1.5708
+  },
+  "settings": {
+    "renderWidth": 320,
+    "renderHeight": 200,
+    "interactDistance": 1.5,
+    "moveSpeed": 3,
+    "rotSpeed": 2
+  }
+}

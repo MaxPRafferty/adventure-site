@@ -82,9 +82,14 @@ function normalizeConfig(config) {
     throw new Error("Config field 'npcTypes' must be an object when provided.");
   }
 
+  if (config.doors !== undefined && !Array.isArray(config.doors)) {
+    throw new Error("Config field 'doors' must be an array when provided.");
+  }
+
   const sprites = (config.sprites ?? []).map(validateSprite);
   const npcTypes = normalizeNpcTypes(config.npcTypes ?? {});
   const npcs = (config.npcs ?? []).map((npc, index) => validateNpc(npc, index, npcTypes));
+  const doors = (config.doors ?? []).map((door, index) => validateDoor(door, index, config.map));
 
   return {
     ...config,
@@ -92,6 +97,7 @@ function normalizeConfig(config) {
     sprites,
     npcTypes,
     npcs,
+    doors,
     settings: {
       ...DEFAULT_SETTINGS,
       ...config.settings
@@ -216,6 +222,43 @@ function validateNpc(npc, index, npcTypes) {
     icon: npc.icon ?? npcType.icon ?? "sprites/npc.png",
     phrases: [...basePhrases, ...extraPhrases],
     path: npc.path === undefined ? undefined : validatePath(npc.path, index)
+  };
+}
+
+function validateDoor(door, index, map) {
+  if (!isObject(door)) {
+    throw new Error(`Door ${index} must be an object.`);
+  }
+
+  if (!Number.isInteger(door.x) || !Number.isInteger(door.y)) {
+    throw new Error(`Door ${index} fields 'x' and 'y' must be integer map coordinates.`);
+  }
+
+  if (map[door.y]?.[door.x] === undefined) {
+    throw new Error(`Door ${index} coordinates (${door.x}, ${door.y}) are outside the map.`);
+  }
+
+  if (map[door.y][door.x] === 0) {
+    throw new Error(`Door ${index} must be placed on a non-empty map tile.`);
+  }
+
+  if (typeof door.room !== "string" || door.room.trim() === "") {
+    throw new Error(`Door ${index} field 'room' is required.`);
+  }
+
+  if (!isObject(door.target) || !Number.isFinite(door.target.x) || !Number.isFinite(door.target.y)) {
+    throw new Error(`Door ${index} field 'target' must have numeric x and y.`);
+  }
+
+  return {
+    ...door,
+    label: door.label ?? "Door",
+    room: door.room,
+    target: {
+      x: door.target.x,
+      y: door.target.y,
+      dir: Number.isFinite(door.target.dir) ? door.target.dir : undefined
+    }
   };
 }
 

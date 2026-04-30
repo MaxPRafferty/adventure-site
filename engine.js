@@ -1,4 +1,5 @@
 import { closeOverlay, isOverlayOpen, openOverlay } from "./overlay.js";
+import { loadConfig } from "./config.js";
 
 const FOV_PLANE = 0.66;
 const MOUSE_SENSITIVITY = 0.0025;
@@ -15,7 +16,7 @@ const NPC_RANDOM_SPEECH_MAX = 13;
 
 export async function initEngine(canvas, config) {
   const ctx = canvas.getContext("2d");
-  const { map, settings } = config;
+  const { settings } = config;
   const width = settings.renderWidth;
   const height = settings.renderHeight;
   const keys = new Set();
@@ -32,10 +33,9 @@ export async function initEngine(canvas, config) {
 
   drawLoading(ctx, width, height);
 
-  const textures = await loadTextures(config.textures ?? []);
-  const sprites = await loadSprites(config.sprites ?? []);
-  const npcs = await loadNpcs(config.npcs ?? []);
+  let room = await loadRoom(config);
   const player = createPlayer(config.player);
+  let roomLoading = false;
   let lastTime = performance.now();
   let mouseDelta = 0;
   let overlayOpen = false;
@@ -72,10 +72,10 @@ export async function initEngine(canvas, config) {
 
   function renderScene() {
     drawSkyFloor(ctx, width, height);
-    castWalls(ctx, map, textures, player, width, height, zBuffer);
-    renderBillboards(ctx, [...sprites, ...npcs], player, width, height, zBuffer);
-    renderMinimap(ctx, map, sprites, npcs, player);
-    drawNpcOverlays(ctx, npcs, player, width, height);
+    castWalls(ctx, room.map, room.textures, player, width, height, zBuffer);
+    renderBillboards(ctx, [...room.sprites, ...room.npcs], player, width, height, zBuffer);
+    renderMinimap(ctx, room.map, room.sprites, room.npcs, room.doors, player);
+    drawNpcOverlays(ctx, room.npcs, player, width, height);
   }
 
   function frame(now) {
@@ -83,20 +83,25 @@ export async function initEngine(canvas, config) {
     lastTime = now;
 
     overlayOpen = isOverlayOpen();
-    updatePlayer(player, map, settings, keys, deltaTime, mouseDelta, overlayOpen);
-    updateNpcs(npcs, map, deltaTime, now / 1000);
+    if (!roomLoading) {
+      updatePlayer(player, room.map, settings, keys, deltaTime, mouseDelta, overlayOpen);
+      updateNpcs(room.npcs, room.map, deltaTime, now / 1000);
+    }
     mouseDelta = 0;
 
-    const nearbySprite = findNearbySprite(sprites, player, settings.interactDistance);
-    const nearbyNpc = findNearbyNpc(npcs, player, settings.interactDistance);
+    const nearbySprite = findNearbySprite(room.sprites, player, settings.interactDistance);
+    const nearbyNpc = findNearbyNpc(room.npcs, player, settings.interactDistance);
+    const nearbyDoor = findNearbyDoor(room.doors, player, settings.interactDistance);
     const ePressed = keys.has("e");
     const fPressed = keys.has("f");
 
-    if (ePressed && !eWasDown && nearbySprite && !overlayOpen) {
+    if (ePressed && !eWasDown && nearbySprite && !overlayOpen && !roomLoading) {
       openOverlay(nearbySprite);
       overlayOpen = isOverlayOpen();
-    } else if (ePressed && !eWasDown && nearbyNpc && !overlayOpen) {
+    } else if (ePressed && !eWasDown && nearbyNpc && !overlayOpen && !roomLoading) {
       npcSay(nearbyNpc, now / 1000);
+    } else if (ePressed && !eWasDown && nearbyDoor && !overlayOpen && !roomLoading) {
+      enterDoor(nearbyDoor);
     }
     if (fPressed && !fWasDown) {
       showFps = !showFps;
@@ -112,15 +117,54 @@ export async function initEngine(canvas, config) {
       fpsFrames = 0;
     }
 
-    renderScene();
-    drawInteractionPrompt(ctx, nearbySprite, nearbyNpc, width, height, overlayOpen);
+    if (roomLoading) {
+      drawLoading(ctx, width, height);
+    } else {
+      renderScene();
+      drawInteractionPrompt(ctx, nearbySprite, nearbyNpc, nearbyDoor, width, height, overlayOpen);
+    }
     drawFps(ctx, fps, width, showFps);
 
     requestAnimationFrame(frame);
   }
 
+  async function enterDoor(door) {
+    roomLoading = true;
+    keys.clear();
+    drawLoading(ctx, width, height);
+
+    try {
+      const nextConfig = await loadConfig(door.room);
+      room = await loadRoom(nextConfig);
+      player.x = door.target.x;
+      player.y = door.target.y;
+
+      if (door.target.dir !== undefined) {
+        setPlayerDirection(player, door.target.dir);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      roomLoading = false;
+    }
+  }
+
   renderScene();
   requestAnimationFrame(frame);
+}
+
+async function loadRoom(config) {
+  const textures = await loadTextures(config.textures ?? []);
+  const sprites = await loadSprites(config.sprites ?? []);
+  const npcs = await loadNpcs(config.npcs ?? []);
+
+  return {
+    map: config.map,
+    textures,
+    sprites,
+    npcs,
+    doors: config.doors ?? []
+  };
 }
 
 function isTouchOnlyDevice() {
@@ -211,6 +255,16 @@ function rotate(player, angle) {
   player.dirY = oldDirX * sin + player.dirY * cos;
   player.planeX = player.planeX * cos - player.planeY * sin;
   player.planeY = oldPlaneX * sin + player.planeY * cos;
+}
+
+function setPlayerDirection(player, angle) {
+  const dirX = Math.cos(angle);
+  const dirY = Math.sin(angle);
+
+  player.dirX = dirX;
+  player.dirY = dirY;
+  player.planeX = -dirY * FOV_PLANE;
+  player.planeY = dirX * FOV_PLANE;
 }
 
 function drawSkyFloor(ctx, width, height) {
@@ -373,7 +427,25 @@ function findNearbyNpc(npcs, player, interactDistance) {
   return nearest;
 }
 
-function drawInteractionPrompt(ctx, sprite, npc, width, height, overlayOpen) {
+function findNearbyDoor(doors, player, interactDistance) {
+  let nearest = null;
+  let nearestDistance = interactDistance ** 2;
+
+  for (const door of doors) {
+    const centerX = door.x + 0.5;
+    const centerY = door.y + 0.5;
+    const distance = (player.x - centerX) ** 2 + (player.y - centerY) ** 2;
+
+    if (distance < nearestDistance) {
+      nearest = door;
+      nearestDistance = distance;
+    }
+  }
+
+  return nearest;
+}
+
+function drawInteractionPrompt(ctx, sprite, npc, door, width, height, overlayOpen) {
   if (overlayOpen) {
     return;
   }
@@ -382,7 +454,9 @@ function drawInteractionPrompt(ctx, sprite, npc, width, height, overlayOpen) {
     ? `Press E to read: ${sprite.label}`
     : npc
       ? `Press E to talk: ${npc.name}`
-      : null;
+      : door
+        ? `Press E to enter: ${door.label}`
+        : null;
 
   if (!text) {
     return;
@@ -605,7 +679,7 @@ function drawFps(ctx, fps, width, showFps) {
   ctx.restore();
 }
 
-function renderMinimap(ctx, map, sprites, npcs, player) {
+function renderMinimap(ctx, map, sprites, npcs, doors, player) {
   const mapWidth = map[0].length;
   const mapHeight = map.length;
   const scale = Math.min(MINIMAP_SIZE / mapWidth, MINIMAP_SIZE / mapHeight);
@@ -638,6 +712,11 @@ function renderMinimap(ctx, map, sprites, npcs, player) {
   ctx.fillStyle = "#ff66ff";
   for (const npc of npcs) {
     ctx.fillRect(originX + npc.x * scale - 1, originY + npc.y * scale - 1, 2, 2);
+  }
+
+  ctx.fillStyle = "#66ccff";
+  for (const door of doors) {
+    ctx.fillRect(originX + (door.x + 0.5) * scale - 1, originY + (door.y + 0.5) * scale - 1, 2, 2);
   }
 
   const playerX = originX + player.x * scale;

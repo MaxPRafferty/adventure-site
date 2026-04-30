@@ -35,6 +35,7 @@ adventure-site/
   overlay.js          — CRT text overlay
   config.js           — config loader + content resolver
   world.json          — world definition
+  room.json           — optional additional room with same structure
   textures/           — wall textures (64x64 PNGs)
     brick.png
     stone.png
@@ -193,6 +194,15 @@ adventure-site/
       "path": [{"x": 2.5, "y": 2.5}, {"x": 3.5, "y": 2.5}]
     }
   ],
+  "doors": [
+    {
+      "x": 1,
+      "y": 0,
+      "label": "Door",
+      "room": "room.json",
+      "target": {"x": 1.5, "y": 1.5, "dir": 1.57}
+    }
+  ],
   "player": {"x": 1.5, "y": 1.5, "dir": 0},
   "settings": {
     "renderWidth": 320,
@@ -210,6 +220,8 @@ adventure-site/
 - NPC `phrases` are the type phrases plus any instance phrases.
 - NPCs wander randomly by default; a `path` array makes the NPC cycle through those coordinates instead.
 - NPC `name` appears when the player looks at the NPC.
+- Door entries use integer map coordinates and must sit on a non-empty map tile.
+- Door `room` points to any `world.json`-shaped room file; `target` places the player after loading.
 - Content resolved in order: `content` → `file` → `url`. First match wins.
 - Missing textures render as magenta (64x64 solid fallback).
 
