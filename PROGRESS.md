@@ -145,9 +145,14 @@ Implemented polish items:
 
 Added first-class NPC config support:
 
-- `world.json` now supports an `npcs` array alongside readable page `sprites`
-- Config validation normalizes NPC names/icons and validates NPC coordinates
-- Engine renders NPCs as non-interactive billboards with separate minimap dots
+- `world.json` now supports `npcTypes` plus an `npcs` array alongside readable page `sprites`
+- Config validation normalizes NPC names/icons/phrases and validates NPC coordinates and path points
+- Instance NPC phrases are appended to base type phrases
+- NPCs randomly wander by default, or cycle through an instance `path` override
+- Engine renders NPCs as billboards with separate minimap dots
+- NPCs speak random phrases infrequently and when interacted with
+- Speech bubbles fade after a few seconds
+- NPC names appear when the player looks at them
 - Added example goblin NPC with `sprites/goblin.png`
 
 ## What Has NOT Been Done

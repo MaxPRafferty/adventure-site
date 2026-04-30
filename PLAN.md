@@ -176,8 +176,22 @@ adventure-site/
     {"x": 1.5, "y": 1.5, "label": "Local", "file": "pages/welcome.html"},
     {"x": 1.5, "y": 1.5, "label": "Remote", "url": "https://example.com"}
   ],
+  "npcTypes": {
+    "goblin": {
+      "name": "Goblin",
+      "icon": "sprites/goblin.png",
+      "phrases": ["No broken links in my tunnel."]
+    }
+  },
   "npcs": [
-    {"x": 2.5, "y": 2.5, "name": "Goblin", "icon": "sprites/goblin.png", "dialog": "Hello"}
+    {
+      "x": 2.5,
+      "y": 2.5,
+      "type": "goblin",
+      "name": "Grib",
+      "phrases": ["Extra instance phrase."],
+      "path": [{"x": 2.5, "y": 2.5}, {"x": 3.5, "y": 2.5}]
+    }
   ],
   "player": {"x": 1.5, "y": 1.5, "dir": 0},
   "settings": {
@@ -192,7 +206,10 @@ adventure-site/
 
 - Map value 0 = empty. Map value N = `textures[N-1]`.
 - Sprite `icon` defaults to `sprites/webpage.png` if omitted.
-- NPC `icon` defaults to `sprites/npc.png` if omitted.
+- NPC `icon` defaults to its `npcTypes[type].icon`, then `sprites/npc.png` if omitted.
+- NPC `phrases` are the type phrases plus any instance phrases.
+- NPCs wander randomly by default; a `path` array makes the NPC cycle through those coordinates instead.
+- NPC `name` appears when the player looks at the NPC.
 - Content resolved in order: `content` → `file` → `url`. First match wins.
 - Missing textures render as magenta (64x64 solid fallback).
 

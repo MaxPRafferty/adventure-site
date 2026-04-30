@@ -104,6 +104,35 @@ describe("loadConfig", () => {
       /NPC 0 fields 'x' and 'y' are required numbers/
     );
   });
+
+  test("npc type phrases merge with instance phrases and path coordinates normalize", async () => {
+    mockJsonFetch({
+      map: closedMap(),
+      player: { x: 1.5, y: 1.5 },
+      npcTypes: {
+        goblin: {
+          name: "Goblin",
+          icon: "sprites/goblin.png",
+          phrases: ["Base phrase"]
+        }
+      },
+      npcs: [{
+        x: 1.5,
+        y: 1.5,
+        type: "goblin",
+        name: "Grib",
+        phrases: ["Extra phrase"],
+        path: [{ x: 1.5, y: 1.5 }, { x: 1.5, y: 1.5 }]
+      }]
+    });
+
+    const config = await loadConfig("typed-npc.json");
+
+    assert.equal(config.npcs[0].name, "Grib");
+    assert.equal(config.npcs[0].icon, "sprites/goblin.png");
+    assert.deepEqual(config.npcs[0].phrases, ["Base phrase", "Extra phrase"]);
+    assert.deepEqual(config.npcs[0].path, [{ x: 1.5, y: 1.5 }, { x: 1.5, y: 1.5 }]);
+  });
 });
 
 describe("resolveContent", () => {

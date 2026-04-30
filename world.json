@@ -47,13 +47,33 @@
       "url": "info.html"
     }
   ],
+  "npcTypes": {
+    "goblin": {
+      "name": "Goblin",
+      "icon": "sprites/goblin.png",
+      "phrases": [
+        "No broken links in my tunnel.",
+        "I saw a page flicker by.",
+        "The green screen knows things."
+      ]
+    }
+  },
   "npcs": [
     {
       "x": 2.5,
       "y": 4.5,
-      "name": "Goblin",
-      "icon": "sprites/goblin.png",
-      "dialog": "The goblin watches the CRT glow and mutters about broken links."
+      "type": "goblin",
+      "name": "Grib",
+      "phrases": [
+        "Grib patrols this hallway.",
+        "Press E again. Maybe I say something smarter."
+      ],
+      "path": [
+        { "x": 2.5, "y": 4.5 },
+        { "x": 3.5, "y": 4.5 },
+        { "x": 4.5, "y": 4.5 },
+        { "x": 3.5, "y": 4.5 }
+      ]
     }
   ],
   "player": {

@@ -7,6 +7,11 @@ const DEFAULT_SPRITE_ICON = "sprites/webpage.png";
 const DEFAULT_NPC_ICON = "sprites/npc.png";
 const MINIMAP_SIZE = 72;
 const MINIMAP_PADDING = 8;
+const NPC_MOVE_SPEED = 0.8;
+const NPC_STEP_INTERVAL = 3.2;
+const NPC_SPEECH_DURATION = 3.4;
+const NPC_RANDOM_SPEECH_MIN = 6;
+const NPC_RANDOM_SPEECH_MAX = 13;
 
 export async function initEngine(canvas, config) {
   const ctx = canvas.getContext("2d");
@@ -70,6 +75,7 @@ export async function initEngine(canvas, config) {
     castWalls(ctx, map, textures, player, width, height, zBuffer);
     renderBillboards(ctx, [...sprites, ...npcs], player, width, height, zBuffer);
     renderMinimap(ctx, map, sprites, npcs, player);
+    drawNpcOverlays(ctx, npcs, player, width, height);
   }
 
   function frame(now) {
@@ -78,15 +84,19 @@ export async function initEngine(canvas, config) {
 
     overlayOpen = isOverlayOpen();
     updatePlayer(player, map, settings, keys, deltaTime, mouseDelta, overlayOpen);
+    updateNpcs(npcs, map, deltaTime, now / 1000);
     mouseDelta = 0;
 
     const nearbySprite = findNearbySprite(sprites, player, settings.interactDistance);
+    const nearbyNpc = findNearbyNpc(npcs, player, settings.interactDistance);
     const ePressed = keys.has("e");
     const fPressed = keys.has("f");
 
     if (ePressed && !eWasDown && nearbySprite && !overlayOpen) {
       openOverlay(nearbySprite);
       overlayOpen = isOverlayOpen();
+    } else if (ePressed && !eWasDown && nearbyNpc && !overlayOpen) {
+      npcSay(nearbyNpc, now / 1000);
     }
     if (fPressed && !fWasDown) {
       showFps = !showFps;
@@ -103,7 +113,7 @@ export async function initEngine(canvas, config) {
     }
 
     renderScene();
-    drawInteractionPrompt(ctx, nearbySprite, width, height, overlayOpen);
+    drawInteractionPrompt(ctx, nearbySprite, nearbyNpc, width, height, overlayOpen);
     drawFps(ctx, fps, width, showFps);
 
     requestAnimationFrame(frame);
@@ -265,12 +275,19 @@ function castWalls(ctx, map, textures, player, width, height, zBuffer) {
 
 function renderBillboards(ctx, billboards, player, width, height, zBuffer) {
   const invDet = 1 / (player.planeX * player.dirY - player.dirX * player.planeY);
-  const sortedBillboards = billboards
-    .map((billboard) => ({
-      ...billboard,
-      distance: (player.x - billboard.x) ** 2 + (player.y - billboard.y) ** 2
-    }))
-    .sort((a, b) => b.distance - a.distance);
+  const sortedBillboards = billboards.slice().sort((a, b) => {
+    const distA = (player.x - a.x) ** 2 + (player.y - a.y) ** 2;
+    const distB = (player.x - b.x) ** 2 + (player.y - b.y) ** 2;
+    return distB - distA;
+  });
+
+  for (const billboard of billboards) {
+    billboard.visible = false;
+    billboard.screenX = null;
+    billboard.screenTopY = null;
+    billboard.screenBottomY = null;
+    billboard.transformY = null;
+  }
 
   for (const billboard of sortedBillboards) {
     const spriteX = billboard.x - player.x;
@@ -289,6 +306,11 @@ function renderBillboards(ctx, billboards, player, width, height, zBuffer) {
     const spriteWidth = spriteHeight;
     const drawStartX = Math.max(0, Math.floor(-spriteWidth / 2 + spriteScreenX));
     const drawEndX = Math.min(width - 1, Math.floor(spriteWidth / 2 + spriteScreenX));
+
+    billboard.screenX = spriteScreenX;
+    billboard.screenTopY = drawStartY;
+    billboard.screenBottomY = drawEndY;
+    billboard.transformY = transformY;
 
     for (let stripe = drawStartX; stripe <= drawEndX; stripe++) {
       const textureX = clamp(
@@ -309,6 +331,7 @@ function renderBillboards(ctx, billboards, player, width, height, zBuffer) {
           1,
           drawEndY - drawStartY + 1
         );
+        billboard.visible = true;
       }
     }
   }
@@ -334,12 +357,36 @@ function findNearbySprite(sprites, player, interactDistance) {
   return nearest;
 }
 
-function drawInteractionPrompt(ctx, sprite, width, height, overlayOpen) {
-  if (!sprite || overlayOpen) {
+function findNearbyNpc(npcs, player, interactDistance) {
+  let nearest = null;
+  let nearestDistance = interactDistance ** 2;
+
+  for (const npc of npcs) {
+    const distance = (player.x - npc.x) ** 2 + (player.y - npc.y) ** 2;
+
+    if (distance < nearestDistance) {
+      nearest = npc;
+      nearestDistance = distance;
+    }
+  }
+
+  return nearest;
+}
+
+function drawInteractionPrompt(ctx, sprite, npc, width, height, overlayOpen) {
+  if (overlayOpen) {
     return;
   }
 
-  const text = `Press E to read: ${sprite.label}`;
+  const text = sprite
+    ? `Press E to read: ${sprite.label}`
+    : npc
+      ? `Press E to talk: ${npc.name}`
+      : null;
+
+  if (!text) {
+    return;
+  }
 
   ctx.save();
   ctx.font = "10px Courier New, monospace";
@@ -352,6 +399,194 @@ function drawInteractionPrompt(ctx, sprite, width, height, overlayOpen) {
   ctx.fillStyle = "#33ff33";
   ctx.fillText(text, width / 2, height - 12);
   ctx.restore();
+}
+
+function updateNpcs(npcs, map, deltaTime, now) {
+  for (const npc of npcs) {
+    updateNpcSpeech(npc, now);
+    updateNpcMovement(npc, map, deltaTime, now);
+  }
+}
+
+function updateNpcSpeech(npc, now) {
+  if (!npc.nextSpeechAt) {
+    npc.nextSpeechAt = now + randomBetween(NPC_RANDOM_SPEECH_MIN, NPC_RANDOM_SPEECH_MAX);
+  }
+
+  if (now >= npc.nextSpeechAt) {
+    if (Math.random() < 0.35) {
+      npcSay(npc, now);
+    }
+
+    npc.nextSpeechAt = now + randomBetween(NPC_RANDOM_SPEECH_MIN, NPC_RANDOM_SPEECH_MAX);
+  }
+}
+
+function updateNpcMovement(npc, map, deltaTime, now) {
+  if (npc.targetX !== undefined && moveNpcTowardTarget(npc, deltaTime)) {
+    npc.nextMoveAt = now + (npc.moveInterval ?? NPC_STEP_INTERVAL);
+  }
+
+  if (npc.targetX !== undefined || now < (npc.nextMoveAt ?? 0)) {
+    return;
+  }
+
+  const target = npc.path?.length ? nextPathPoint(npc) : nextRandomStep(npc, map);
+
+  if (target && isEmpty(map, target.x, target.y)) {
+    npc.targetX = target.x;
+    npc.targetY = target.y;
+  } else {
+    npc.nextMoveAt = now + (npc.moveInterval ?? NPC_STEP_INTERVAL);
+  }
+}
+
+function moveNpcTowardTarget(npc, deltaTime) {
+  const dx = npc.targetX - npc.x;
+  const dy = npc.targetY - npc.y;
+  const distance = Math.hypot(dx, dy);
+  const step = (npc.speed ?? NPC_MOVE_SPEED) * deltaTime;
+
+  if (distance <= step) {
+    npc.x = npc.targetX;
+    npc.y = npc.targetY;
+    delete npc.targetX;
+    delete npc.targetY;
+    return true;
+  }
+
+  npc.x += (dx / distance) * step;
+  npc.y += (dy / distance) * step;
+  return false;
+}
+
+function nextPathPoint(npc) {
+  npc.pathIndex = npc.pathIndex ?? 0;
+  const point = npc.path[npc.pathIndex % npc.path.length];
+  npc.pathIndex += 1;
+  return point;
+}
+
+function nextRandomStep(npc, map) {
+  const cellX = Math.floor(npc.x);
+  const cellY = Math.floor(npc.y);
+  const steps = shuffle([
+    { x: cellX + 1.5, y: cellY + 0.5 },
+    { x: cellX - 0.5, y: cellY + 0.5 },
+    { x: cellX + 0.5, y: cellY + 1.5 },
+    { x: cellX + 0.5, y: cellY - 0.5 }
+  ]);
+
+  return steps.find((step) => isEmpty(map, step.x, step.y));
+}
+
+function npcSay(npc, now) {
+  if (!npc.phrases.length) {
+    return;
+  }
+
+  npc.speech = npc.phrases[Math.floor(Math.random() * npc.phrases.length)];
+  npc.speechUntil = now + (npc.speechDuration ?? NPC_SPEECH_DURATION);
+  npc.nextSpeechAt = now + randomBetween(NPC_RANDOM_SPEECH_MIN, NPC_RANDOM_SPEECH_MAX);
+}
+
+function drawNpcOverlays(ctx, npcs, player, width, height) {
+  const lookedAtNpc = findLookedAtNpc(npcs, player);
+
+  for (const npc of npcs) {
+    if (!npc.visible || npc.screenX === null) {
+      continue;
+    }
+
+    if (npc === lookedAtNpc) {
+      drawNameTag(ctx, npc, width);
+    }
+
+    drawSpeechBubble(ctx, npc, width, height, performance.now() / 1000);
+  }
+}
+
+function findLookedAtNpc(npcs, player) {
+  let best = null;
+  let bestDepth = Infinity;
+
+  for (const npc of npcs) {
+    if (!npc.visible || npc.transformY <= 0) {
+      continue;
+    }
+
+    const dx = npc.x - player.x;
+    const dy = npc.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    const dot = (dx / distance) * player.dirX + (dy / distance) * player.dirY;
+
+    if (dot > 0.985 && npc.transformY < bestDepth) {
+      best = npc;
+      bestDepth = npc.transformY;
+    }
+  }
+
+  return best;
+}
+
+function drawNameTag(ctx, npc, width) {
+  const text = npc.name;
+  const x = clamp(npc.screenX, 24, width - 24);
+  const y = Math.max(8, npc.screenTopY - 10);
+
+  ctx.save();
+  ctx.font = "9px Courier New, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const labelWidth = Math.min(width - 12, ctx.measureText(text).width + 10);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.74)";
+  ctx.fillRect(x - labelWidth / 2, y - 6, labelWidth, 12);
+  ctx.fillStyle = "#ffff66";
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function drawSpeechBubble(ctx, npc, width, height, now) {
+  if (!npc.speech || now >= npc.speechUntil) {
+    return;
+  }
+
+  const fade = clamp((npc.speechUntil - now) / 0.8, 0, 1);
+  const text = truncateText(npc.speech, 42);
+  const x = clamp(npc.screenX, 48, width - 48);
+  const y = clamp(npc.screenTopY - 28, 12, height - 34);
+
+  ctx.save();
+  ctx.font = "8px Courier New, monospace";
+  const bubbleWidth = Math.min(width - 16, Math.max(52, ctx.measureText(text).width + 14));
+
+  ctx.globalAlpha = fade;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
+  ctx.fillRect(x - bubbleWidth / 2, y - 10, bubbleWidth, 18);
+  ctx.strokeStyle = "rgba(255, 255, 102, 0.85)";
+  ctx.strokeRect(x - bubbleWidth / 2 + 0.5, y - 9.5, bubbleWidth - 1, 17);
+  ctx.fillStyle = "#ffff66";
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function truncateText(text, maxLength) {
+  return text.length <= maxLength ? text : `${text.slice(0, maxLength - 1)}...`;
+}
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function shuffle(items) {
+  for (let index = items.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
+  }
+
+  return items;
 }
 
 function drawFps(ctx, fps, width, showFps) {
@@ -497,6 +732,7 @@ async function loadNpcs(npcConfigs) {
   return Promise.all(
     npcConfigs.map(async (npc) => ({
       ...npc,
+      nextMoveAt: 0,
       texture: await loadTexture(npc.icon ?? DEFAULT_NPC_ICON)
     }))
   );

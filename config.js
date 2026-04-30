@@ -6,6 +6,18 @@ const DEFAULT_SETTINGS = {
   rotSpeed: 2
 };
 
+const DEFAULT_NPC_TYPES = {
+  goblin: {
+    name: "Goblin",
+    icon: "sprites/goblin.png",
+    phrases: [
+      "No broken links in my tunnel.",
+      "I saw a page flicker by.",
+      "The green screen knows things."
+    ]
+  }
+};
+
 export async function loadConfig(path = "world.json") {
   let response;
 
@@ -66,13 +78,19 @@ function normalizeConfig(config) {
     throw new Error("Config field 'npcs' must be an array when provided.");
   }
 
+  if (config.npcTypes !== undefined && !isObject(config.npcTypes)) {
+    throw new Error("Config field 'npcTypes' must be an object when provided.");
+  }
+
   const sprites = (config.sprites ?? []).map(validateSprite);
-  const npcs = (config.npcs ?? []).map(validateNpc);
+  const npcTypes = normalizeNpcTypes(config.npcTypes ?? {});
+  const npcs = (config.npcs ?? []).map((npc, index) => validateNpc(npc, index, npcTypes));
 
   return {
     ...config,
     textures: config.textures ?? [],
     sprites,
+    npcTypes,
     npcs,
     settings: {
       ...DEFAULT_SETTINGS,
@@ -159,7 +177,25 @@ function validateSprite(sprite, index) {
   };
 }
 
-function validateNpc(npc, index) {
+function normalizeNpcTypes(types) {
+  const normalized = { ...DEFAULT_NPC_TYPES };
+
+  for (const [type, definition] of Object.entries(types)) {
+    if (!isObject(definition)) {
+      throw new Error(`NPC type '${type}' must be an object.`);
+    }
+
+    normalized[type] = {
+      ...normalized[type],
+      ...definition,
+      phrases: validateStringArray(definition.phrases ?? normalized[type]?.phrases ?? [], `NPC type '${type}' phrases`)
+    };
+  }
+
+  return normalized;
+}
+
+function validateNpc(npc, index, npcTypes) {
   if (!isObject(npc)) {
     throw new Error(`NPC ${index} must be an object.`);
   }
@@ -168,11 +204,47 @@ function validateNpc(npc, index) {
     throw new Error(`NPC ${index} fields 'x' and 'y' are required numbers.`);
   }
 
+  const type = npc.type ?? "npc";
+  const npcType = npcTypes[type] ?? {};
+  const basePhrases = validateStringArray(npcType.phrases ?? [], `NPC ${index} type phrases`);
+  const extraPhrases = validateStringArray(npc.phrases ?? [], `NPC ${index} phrases`);
+
   return {
     ...npc,
-    name: npc.name ?? `NPC ${index + 1}`,
-    icon: npc.icon ?? "sprites/npc.png"
+    type,
+    name: npc.name ?? npcType.name ?? `NPC ${index + 1}`,
+    icon: npc.icon ?? npcType.icon ?? "sprites/npc.png",
+    phrases: [...basePhrases, ...extraPhrases],
+    path: npc.path === undefined ? undefined : validatePath(npc.path, index)
   };
+}
+
+function validateStringArray(value, label) {
+  if (!Array.isArray(value)) {
+    throw new Error(`${label} must be an array of strings.`);
+  }
+
+  value.forEach((phrase, index) => {
+    if (typeof phrase !== "string") {
+      throw new Error(`${label} entry ${index} must be a string.`);
+    }
+  });
+
+  return value;
+}
+
+function validatePath(path, npcIndex) {
+  if (!Array.isArray(path)) {
+    throw new Error(`NPC ${npcIndex} path must be an array of coordinates.`);
+  }
+
+  return path.map((point, pointIndex) => {
+    if (!isObject(point) || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+      throw new Error(`NPC ${npcIndex} path point ${pointIndex} must have numeric x and y.`);
+    }
+
+    return { x: point.x, y: point.y };
+  });
 }
 
 async function fetchText(path) {
