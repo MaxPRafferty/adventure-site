@@ -139,9 +139,9 @@ adventure-site/
 
 ### Phase 7: Minimap (engine.js, optional)
 
-- [ ] **7.1** Implement minimap renderer: draw the 2D map grid in a corner of the screen (e.g., top-left, 100x100px). Wall cells filled, empty cells transparent/dark
-- [ ] **7.2** Draw player position and direction arrow on minimap
-- [ ] **7.3** Draw sprite positions as colored dots on minimap
+- [x] **7.1** Implement minimap renderer: draw the 2D map grid in a corner of the screen (e.g., top-left, 100x100px). Wall cells filled, empty cells transparent/dark
+- [x] **7.2** Draw player position and direction arrow on minimap
+- [x] **7.3** Draw sprite positions as colored dots on minimap
 - [ ] **7.4** Verify: minimap updates in real-time as player moves, matches 3D view
 
 ### Phase 8: Polish

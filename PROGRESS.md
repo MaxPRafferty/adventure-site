@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Phase 6 Config Tests Implemented
+## Current Status: Phase 7 Minimap Implemented
 
-All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, config loader validation, and config tests are in place.
+All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, config loader validation, config tests, and minimap are in place.
 
 ## What Has Been Done
 
@@ -119,6 +119,15 @@ Added `config.test.js` with Node built-in test coverage:
 - Content-over-URL resolution order
 - Fetch failure returning an error string instead of throwing
 
+### Phase 7 Minimap — 2026-04-30
+
+Added the optional minimap in `engine.js`:
+
+- Top-left scaled 2D map overlay
+- Wall and empty-cell rendering
+- Sprite position dots
+- Player position marker and direction line
+
 ## What Has NOT Been Done
 
 - No git remote configured
@@ -135,4 +144,4 @@ Added `config.test.js` with Node built-in test coverage:
 
 ## Next Step
 
-Run final Phase 6 verification, then continue to optional Phase 7 minimap or Phase 8 polish.
+Finish Phase 7 browser verification, then continue to Phase 8 polish.

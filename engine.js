@@ -4,6 +4,8 @@ const FOV_PLANE = 0.66;
 const MOUSE_SENSITIVITY = 0.0025;
 const WALL_SHADE = 0.72;
 const DEFAULT_SPRITE_ICON = "sprites/webpage.png";
+const MINIMAP_SIZE = 72;
+const MINIMAP_PADDING = 8;
 
 export async function initEngine(canvas, config) {
   const ctx = canvas.getContext("2d");
@@ -52,6 +54,7 @@ export async function initEngine(canvas, config) {
     drawSkyFloor(ctx, width, height);
     castWalls(ctx, map, textures, player, width, height, zBuffer);
     renderSprites(ctx, sprites, player, width, height, zBuffer);
+    renderMinimap(ctx, map, sprites, player);
   }
 
   function frame(now) {
@@ -292,6 +295,50 @@ function drawInteractionPrompt(ctx, sprite, width, height, overlayOpen) {
   ctx.fillRect(22, height - 24, width - 44, 16);
   ctx.fillStyle = "#33ff33";
   ctx.fillText(text, width / 2, height - 12);
+  ctx.restore();
+}
+
+function renderMinimap(ctx, map, sprites, player) {
+  const mapWidth = map[0].length;
+  const mapHeight = map.length;
+  const scale = Math.min(MINIMAP_SIZE / mapWidth, MINIMAP_SIZE / mapHeight);
+  const width = mapWidth * scale;
+  const height = mapHeight * scale;
+  const originX = MINIMAP_PADDING;
+  const originY = MINIMAP_PADDING;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+  ctx.fillRect(originX - 2, originY - 2, width + 4, height + 4);
+
+  for (let y = 0; y < mapHeight; y++) {
+    for (let x = 0; x < mapWidth; x++) {
+      if (map[y][x] > 0) {
+        ctx.fillStyle = "rgba(180, 180, 180, 0.72)";
+        ctx.fillRect(originX + x * scale, originY + y * scale, scale, scale);
+      } else {
+        ctx.fillStyle = "rgba(20, 20, 24, 0.76)";
+        ctx.fillRect(originX + x * scale, originY + y * scale, scale, scale);
+      }
+    }
+  }
+
+  ctx.fillStyle = "#33ff33";
+  for (const sprite of sprites) {
+    ctx.fillRect(originX + sprite.x * scale - 1, originY + sprite.y * scale - 1, 2, 2);
+  }
+
+  const playerX = originX + player.x * scale;
+  const playerY = originY + player.y * scale;
+  ctx.strokeStyle = "#ffff66";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(playerX, playerY);
+  ctx.lineTo(playerX + player.dirX * scale * 0.65, playerY + player.dirY * scale * 0.65);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffff66";
+  ctx.fillRect(playerX - 1, playerY - 1, 3, 3);
   ctx.restore();
 }
 
