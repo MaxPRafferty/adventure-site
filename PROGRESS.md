@@ -141,6 +141,15 @@ Implemented polish items:
 - Added `pages/design-brief.html` and `pages/build-log.html`
 - Refreshed brick, stone, and webpage placeholder pixel art
 
+### NPC Config Type — 2026-04-30
+
+Added first-class NPC config support:
+
+- `world.json` now supports an `npcs` array alongside readable page `sprites`
+- Config validation normalizes NPC names/icons and validates NPC coordinates
+- Engine renders NPCs as non-interactive billboards with separate minimap dots
+- Added example goblin NPC with `sprites/goblin.png`
+
 ## What Has NOT Been Done
 
 - No git remote configured

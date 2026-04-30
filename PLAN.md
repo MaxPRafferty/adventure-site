@@ -40,6 +40,7 @@ adventure-site/
     stone.png
   sprites/            — sprite images
     webpage.png       — default webpage sprite icon
+    goblin.png        — example NPC sprite
   pages/              — optional local HTML pages
     welcome.html
   config.test.js      — tests for config loader
@@ -175,6 +176,9 @@ adventure-site/
     {"x": 1.5, "y": 1.5, "label": "Local", "file": "pages/welcome.html"},
     {"x": 1.5, "y": 1.5, "label": "Remote", "url": "https://example.com"}
   ],
+  "npcs": [
+    {"x": 2.5, "y": 2.5, "name": "Goblin", "icon": "sprites/goblin.png", "dialog": "Hello"}
+  ],
   "player": {"x": 1.5, "y": 1.5, "dir": 0},
   "settings": {
     "renderWidth": 320,
@@ -188,6 +192,7 @@ adventure-site/
 
 - Map value 0 = empty. Map value N = `textures[N-1]`.
 - Sprite `icon` defaults to `sprites/webpage.png` if omitted.
+- NPC `icon` defaults to `sprites/npc.png` if omitted.
 - Content resolved in order: `content` → `file` → `url`. First match wins.
 - Missing textures render as magenta (64x64 solid fallback).
 

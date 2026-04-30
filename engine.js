@@ -4,6 +4,7 @@ const FOV_PLANE = 0.66;
 const MOUSE_SENSITIVITY = 0.0025;
 const WALL_SHADE = 0.72;
 const DEFAULT_SPRITE_ICON = "sprites/webpage.png";
+const DEFAULT_NPC_ICON = "sprites/npc.png";
 const MINIMAP_SIZE = 72;
 const MINIMAP_PADDING = 8;
 
@@ -28,6 +29,7 @@ export async function initEngine(canvas, config) {
 
   const textures = await loadTextures(config.textures ?? []);
   const sprites = await loadSprites(config.sprites ?? []);
+  const npcs = await loadNpcs(config.npcs ?? []);
   const player = createPlayer(config.player);
   let lastTime = performance.now();
   let mouseDelta = 0;
@@ -66,8 +68,8 @@ export async function initEngine(canvas, config) {
   function renderScene() {
     drawSkyFloor(ctx, width, height);
     castWalls(ctx, map, textures, player, width, height, zBuffer);
-    renderSprites(ctx, sprites, player, width, height, zBuffer);
-    renderMinimap(ctx, map, sprites, player);
+    renderBillboards(ctx, [...sprites, ...npcs], player, width, height, zBuffer);
+    renderMinimap(ctx, map, sprites, npcs, player);
   }
 
   function frame(now) {
@@ -261,18 +263,18 @@ function castWalls(ctx, map, textures, player, width, height, zBuffer) {
   }
 }
 
-function renderSprites(ctx, sprites, player, width, height, zBuffer) {
+function renderBillboards(ctx, billboards, player, width, height, zBuffer) {
   const invDet = 1 / (player.planeX * player.dirY - player.dirX * player.planeY);
-  const sortedSprites = sprites
-    .map((sprite) => ({
-      ...sprite,
-      distance: (player.x - sprite.x) ** 2 + (player.y - sprite.y) ** 2
+  const sortedBillboards = billboards
+    .map((billboard) => ({
+      ...billboard,
+      distance: (player.x - billboard.x) ** 2 + (player.y - billboard.y) ** 2
     }))
     .sort((a, b) => b.distance - a.distance);
 
-  for (const sprite of sortedSprites) {
-    const spriteX = sprite.x - player.x;
-    const spriteY = sprite.y - player.y;
+  for (const billboard of sortedBillboards) {
+    const spriteX = billboard.x - player.x;
+    const spriteY = billboard.y - player.y;
     const transformX = invDet * (player.dirY * spriteX - player.dirX * spriteY);
     const transformY = invDet * (-player.planeY * spriteX + player.planeX * spriteY);
 
@@ -290,18 +292,18 @@ function renderSprites(ctx, sprites, player, width, height, zBuffer) {
 
     for (let stripe = drawStartX; stripe <= drawEndX; stripe++) {
       const textureX = clamp(
-        Math.floor(((stripe - (-spriteWidth / 2 + spriteScreenX)) * sprite.texture.width) / spriteWidth),
+        Math.floor(((stripe - (-spriteWidth / 2 + spriteScreenX)) * billboard.texture.width) / spriteWidth),
         0,
-        sprite.texture.width - 1
+        billboard.texture.width - 1
       );
 
       if (transformY > 0 && stripe >= 0 && stripe < width && transformY < zBuffer[stripe]) {
         ctx.drawImage(
-          sprite.texture.source,
+          billboard.texture.source,
           textureX,
           0,
           1,
-          sprite.texture.height,
+          billboard.texture.height,
           stripe,
           drawStartY,
           1,
@@ -368,7 +370,7 @@ function drawFps(ctx, fps, width, showFps) {
   ctx.restore();
 }
 
-function renderMinimap(ctx, map, sprites, player) {
+function renderMinimap(ctx, map, sprites, npcs, player) {
   const mapWidth = map[0].length;
   const mapHeight = map.length;
   const scale = Math.min(MINIMAP_SIZE / mapWidth, MINIMAP_SIZE / mapHeight);
@@ -396,6 +398,11 @@ function renderMinimap(ctx, map, sprites, player) {
   ctx.fillStyle = "#33ff33";
   for (const sprite of sprites) {
     ctx.fillRect(originX + sprite.x * scale - 1, originY + sprite.y * scale - 1, 2, 2);
+  }
+
+  ctx.fillStyle = "#ff66ff";
+  for (const npc of npcs) {
+    ctx.fillRect(originX + npc.x * scale - 1, originY + npc.y * scale - 1, 2, 2);
   }
 
   const playerX = originX + player.x * scale;
@@ -482,6 +489,15 @@ async function loadSprites(spriteConfigs) {
       ...sprite,
       label: sprite.label ?? "Untitled Page",
       texture: await loadTexture(sprite.icon ?? DEFAULT_SPRITE_ICON)
+    }))
+  );
+}
+
+async function loadNpcs(npcConfigs) {
+  return Promise.all(
+    npcConfigs.map(async (npc) => ({
+      ...npc,
+      texture: await loadTexture(npc.icon ?? DEFAULT_NPC_ICON)
     }))
   );
 }

@@ -16,6 +16,7 @@ describe("loadConfig", () => {
       map: closedMap(),
       textures: ["textures/brick.png"],
       sprites: [{ x: 1.5, y: 1.5, label: "Example", content: "Hello world" }],
+      npcs: [{ x: 1.5, y: 1.5, name: "Goblin", icon: "sprites/goblin.png" }],
       player: { x: 1.5, y: 1.5, dir: 0.25 },
       settings: { renderWidth: 160, moveSpeed: 4 }
     });
@@ -25,6 +26,8 @@ describe("loadConfig", () => {
     assert.equal(config.map.length, 3);
     assert.deepEqual(config.textures, ["textures/brick.png"]);
     assert.equal(config.sprites[0].label, "Example");
+    assert.equal(config.npcs[0].name, "Goblin");
+    assert.equal(config.npcs[0].icon, "sprites/goblin.png");
     assert.equal(config.player.dir, 0.25);
     assert.equal(config.settings.renderWidth, 160);
     assert.equal(config.settings.renderHeight, 200);
@@ -41,6 +44,7 @@ describe("loadConfig", () => {
 
     assert.deepEqual(config.textures, []);
     assert.deepEqual(config.sprites, []);
+    assert.deepEqual(config.npcs, []);
     assert.deepEqual(config.settings, {
       renderWidth: 320,
       renderHeight: 200,
@@ -74,6 +78,30 @@ describe("loadConfig", () => {
     await assert.rejects(
       () => loadConfig("bad-map.json"),
       /Map row 1 has length 2; expected 3/
+    );
+  });
+
+  test("npc entries get defaults and validate coordinates", async () => {
+    mockJsonFetch({
+      map: closedMap(),
+      player: { x: 1.5, y: 1.5 },
+      npcs: [{ x: 1.5, y: 1.5 }]
+    });
+
+    const config = await loadConfig("npc.json");
+
+    assert.equal(config.npcs[0].name, "NPC 1");
+    assert.equal(config.npcs[0].icon, "sprites/npc.png");
+
+    mockJsonFetch({
+      map: closedMap(),
+      player: { x: 1.5, y: 1.5 },
+      npcs: [{ x: 1.5 }]
+    });
+
+    await assert.rejects(
+      () => loadConfig("bad-npc.json"),
+      /NPC 0 fields 'x' and 'y' are required numbers/
     );
   });
 });

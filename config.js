@@ -62,12 +62,18 @@ function normalizeConfig(config) {
     throw new Error("Config field 'sprites' must be an array when provided.");
   }
 
+  if (config.npcs !== undefined && !Array.isArray(config.npcs)) {
+    throw new Error("Config field 'npcs' must be an array when provided.");
+  }
+
   const sprites = (config.sprites ?? []).map(validateSprite);
+  const npcs = (config.npcs ?? []).map(validateNpc);
 
   return {
     ...config,
     textures: config.textures ?? [],
     sprites,
+    npcs,
     settings: {
       ...DEFAULT_SETTINGS,
       ...config.settings
@@ -150,6 +156,22 @@ function validateSprite(sprite, index) {
   return {
     ...sprite,
     label: sprite.label ?? `Page ${index + 1}`
+  };
+}
+
+function validateNpc(npc, index) {
+  if (!isObject(npc)) {
+    throw new Error(`NPC ${index} must be an object.`);
+  }
+
+  if (!Number.isFinite(npc.x) || !Number.isFinite(npc.y)) {
+    throw new Error(`NPC ${index} fields 'x' and 'y' are required numbers.`);
+  }
+
+  return {
+    ...npc,
+    name: npc.name ?? `NPC ${index + 1}`,
+    icon: npc.icon ?? "sprites/npc.png"
   };
 }
 
