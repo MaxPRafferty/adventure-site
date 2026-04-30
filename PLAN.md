@@ -91,15 +91,15 @@ adventure-site/
 
 ### Phase 3: Sprite Rendering (engine.js)
 
-- [ ] **3.1** Implement sprite data structure: load sprite positions and icon images from config. Each sprite has world position (x, y), a loaded Image for the icon, and metadata (label, content source)
-- [ ] **3.2** Implement sprite icon loading: load each sprite's `icon` image (or default `sprites/webpage.png`). On error, create a 64x64 magenta fallback canvas
-- [ ] **3.3** Implement sprite transform: for each sprite, translate position relative to player, then transform to camera space using inverse camera matrix: `transformX = invDet * (dirY * spriteX - dirX * spriteY)`, `transformY = invDet * (-planeY * spriteX + planeX * spriteY)`
-- [ ] **3.4** Implement sprite sorting: each frame, sort sprites array by distance from player (descending, farthest first) before rendering. `sprites.sort((a, b) => distB - distA)`
-- [ ] **3.5** Implement sprite screen projection: calculate sprite screen X position, sprite height and width on screen from `transformY` (distance). Calculate start/end X and Y draw coordinates, clamp to screen bounds
-- [ ] **3.6** Implement per-column sprite drawing: for each visible column of the sprite, check `zBuffer[column]` — only draw if sprite's `transformY` is less than the wall distance at that column. Use `drawImage()` to draw vertical strip from sprite texture
-- [ ] **3.7** Implement proximity detection: each frame, calculate distance from player to each sprite. If distance < `settings.interactDistance`, mark that sprite as "nearby" and store reference to it
-- [ ] **3.8** Implement interaction prompt: if a sprite is nearby and overlay is not open, draw "Press E to read: [label]" text on the canvas (or as a DOM element overlay)
-- [ ] **3.9** Implement E key handler: if E is pressed and a sprite is nearby and overlay is not open, call `openOverlay(nearbySprite)`
+- [x] **3.1** Implement sprite data structure: load sprite positions and icon images from config. Each sprite has world position (x, y), a loaded Image for the icon, and metadata (label, content source)
+- [x] **3.2** Implement sprite icon loading: load each sprite's `icon` image (or default `sprites/webpage.png`). On error, create a 64x64 magenta fallback canvas
+- [x] **3.3** Implement sprite transform: for each sprite, translate position relative to player, then transform to camera space using inverse camera matrix: `transformX = invDet * (dirY * spriteX - dirX * spriteY)`, `transformY = invDet * (-planeY * spriteX + planeX * spriteY)`
+- [x] **3.4** Implement sprite sorting: each frame, sort sprites array by distance from player (descending, farthest first) before rendering. `sprites.sort((a, b) => distB - distA)`
+- [x] **3.5** Implement sprite screen projection: calculate sprite screen X position, sprite height and width on screen from `transformY` (distance). Calculate start/end X and Y draw coordinates, clamp to screen bounds
+- [x] **3.6** Implement per-column sprite drawing: for each visible column of the sprite, check `zBuffer[column]` — only draw if sprite's `transformY` is less than the wall distance at that column. Use `drawImage()` to draw vertical strip from sprite texture
+- [x] **3.7** Implement proximity detection: each frame, calculate distance from player to each sprite. If distance < `settings.interactDistance`, mark that sprite as "nearby" and store reference to it
+- [x] **3.8** Implement interaction prompt: if a sprite is nearby and overlay is not open, draw "Press E to read: [label]" text on the canvas (or as a DOM element overlay)
+- [x] **3.9** Implement E key handler: if E is pressed and a sprite is nearby and overlay is not open, call `openOverlay(nearbySprite)`
 - [ ] **3.10** Verify: sprites render as billboards, sort correctly from all angles, clip behind walls, proximity prompt appears/disappears at correct distance, E key triggers overlay
 
 ### Phase 4: CRT Overlay (overlay.js)

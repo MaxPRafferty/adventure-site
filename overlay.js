@@ -1,11 +1,14 @@
-export function openOverlay() {
-  throw new Error("openOverlay() is not implemented yet.");
+let overlayOpen = false;
+
+export function openOverlay(sprite) {
+  overlayOpen = false;
+  console.info(`Overlay placeholder opened for: ${sprite.label}`);
 }
 
 export function closeOverlay() {
-  throw new Error("closeOverlay() is not implemented yet.");
+  overlayOpen = false;
 }
 
 export function isOverlayOpen() {
-  return false;
+  return overlayOpen;
 }

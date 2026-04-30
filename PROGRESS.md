@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Phase 1 Scaffold Complete
+## Current Status: Phase 3 Sprite Rendering Implemented
 
-All design and engineering review work is done. The initial static scaffold is in place and ready for the raycaster engine.
+All design and engineering review work is done. The raycaster and sprite rendering implementation are in place and ready for browser verification before the CRT overlay phase.
 
 ## What Has Been Done
 
@@ -69,9 +69,20 @@ Implemented the core `engine.js` renderer:
 - Texture loading with 64x64 magenta fallback textures
 - Solid sky/floor pass and requestAnimationFrame game loop
 
+### Phase 3 Sprite Rendering — 2026-04-30
+
+Implemented sprite rendering in `engine.js`:
+
+- Sprite config loading with default `sprites/webpage.png` icons
+- Shared image loading and magenta fallback handling for sprite icons
+- Camera-space sprite transform and distance sorting
+- Billboard projection with per-column z-buffer clipping behind walls
+- Nearest-sprite proximity detection using `settings.interactDistance`
+- Canvas interaction prompt for nearby sprites
+- Debounced E-key handler wired to `openOverlay(nearbySprite)`
+
 ## What Has NOT Been Done
 
-- Sprite rendering is not implemented yet
 - CRT overlay behavior/styling is not implemented yet
 - Config validation and tests are not implemented yet
 - No git remote configured
@@ -88,4 +99,4 @@ Implemented the core `engine.js` renderer:
 
 ## Next Step
 
-Finish Phase 2 verification in-browser, then continue to Phase 3: sprite rendering.
+Finish Phase 3 verification in-browser, then continue to Phase 4: CRT overlay.

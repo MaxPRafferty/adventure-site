@@ -1,6 +1,9 @@
+import { isOverlayOpen, openOverlay } from "./overlay.js";
+
 const FOV_PLANE = 0.66;
 const MOUSE_SENSITIVITY = 0.0025;
 const WALL_SHADE = 0.72;
+const DEFAULT_SPRITE_ICON = "sprites/webpage.png";
 
 export async function initEngine(canvas, config) {
   const ctx = canvas.getContext("2d");
@@ -10,10 +13,12 @@ export async function initEngine(canvas, config) {
   const keys = new Set();
   const zBuffer = new Float64Array(width);
   const textures = await loadTextures(config.textures ?? []);
+  const sprites = await loadSprites(config.sprites ?? []);
   const player = createPlayer(config.player);
   let lastTime = performance.now();
   let mouseDelta = 0;
   let overlayOpen = false;
+  let eWasDown = false;
 
   canvas.width = width;
   canvas.height = height;
@@ -42,16 +47,28 @@ export async function initEngine(canvas, config) {
   function renderScene() {
     drawSkyFloor(ctx, width, height);
     castWalls(ctx, map, textures, player, width, height, zBuffer);
+    renderSprites(ctx, sprites, player, width, height, zBuffer);
   }
 
   function frame(now) {
     const deltaTime = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
 
-    overlayOpen = false;
+    overlayOpen = isOverlayOpen();
     updatePlayer(player, map, settings, keys, deltaTime, mouseDelta, overlayOpen);
     mouseDelta = 0;
+
+    const nearbySprite = findNearbySprite(sprites, player, settings.interactDistance);
+    const ePressed = keys.has("e");
+
+    if (ePressed && !eWasDown && nearbySprite && !overlayOpen) {
+      openOverlay(nearbySprite);
+      overlayOpen = isOverlayOpen();
+    }
+
+    eWasDown = ePressed;
     renderScene();
+    drawInteractionPrompt(ctx, nearbySprite, width, height, overlayOpen);
 
     requestAnimationFrame(frame);
   }
@@ -185,6 +202,95 @@ function castWalls(ctx, map, textures, player, width, height, zBuffer) {
   }
 }
 
+function renderSprites(ctx, sprites, player, width, height, zBuffer) {
+  const invDet = 1 / (player.planeX * player.dirY - player.dirX * player.planeY);
+  const sortedSprites = sprites
+    .map((sprite) => ({
+      ...sprite,
+      distance: (player.x - sprite.x) ** 2 + (player.y - sprite.y) ** 2
+    }))
+    .sort((a, b) => b.distance - a.distance);
+
+  for (const sprite of sortedSprites) {
+    const spriteX = sprite.x - player.x;
+    const spriteY = sprite.y - player.y;
+    const transformX = invDet * (player.dirY * spriteX - player.dirX * spriteY);
+    const transformY = invDet * (-player.planeY * spriteX + player.planeX * spriteY);
+
+    if (transformY <= 0) {
+      continue;
+    }
+
+    const spriteScreenX = Math.floor((width / 2) * (1 + transformX / transformY));
+    const spriteHeight = Math.abs(Math.floor(height / transformY));
+    const drawStartY = Math.max(0, Math.floor(-spriteHeight / 2 + height / 2));
+    const drawEndY = Math.min(height - 1, Math.floor(spriteHeight / 2 + height / 2));
+    const spriteWidth = spriteHeight;
+    const drawStartX = Math.max(0, Math.floor(-spriteWidth / 2 + spriteScreenX));
+    const drawEndX = Math.min(width - 1, Math.floor(spriteWidth / 2 + spriteScreenX));
+
+    for (let stripe = drawStartX; stripe <= drawEndX; stripe++) {
+      const textureX = clamp(
+        Math.floor(((stripe - (-spriteWidth / 2 + spriteScreenX)) * sprite.texture.width) / spriteWidth),
+        0,
+        sprite.texture.width - 1
+      );
+
+      if (transformY > 0 && stripe >= 0 && stripe < width && transformY < zBuffer[stripe]) {
+        ctx.drawImage(
+          sprite.texture.source,
+          textureX,
+          0,
+          1,
+          sprite.texture.height,
+          stripe,
+          drawStartY,
+          1,
+          drawEndY - drawStartY + 1
+        );
+      }
+    }
+  }
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function findNearbySprite(sprites, player, interactDistance) {
+  let nearest = null;
+  let nearestDistance = interactDistance ** 2;
+
+  for (const sprite of sprites) {
+    const distance = (player.x - sprite.x) ** 2 + (player.y - sprite.y) ** 2;
+
+    if (distance < nearestDistance) {
+      nearest = sprite;
+      nearestDistance = distance;
+    }
+  }
+
+  return nearest;
+}
+
+function drawInteractionPrompt(ctx, sprite, width, height, overlayOpen) {
+  if (!sprite || overlayOpen) {
+    return;
+  }
+
+  const text = `Press E to read: ${sprite.label}`;
+
+  ctx.save();
+  ctx.font = "10px Courier New, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+  ctx.fillRect(22, height - 24, width - 44, 16);
+  ctx.fillStyle = "#33ff33";
+  ctx.fillText(text, width / 2, height - 12);
+  ctx.restore();
+}
+
 function traceRay(map, player, rayDirX, rayDirY) {
   let mapX = Math.floor(player.x);
   let mapY = Math.floor(player.y);
@@ -247,6 +353,16 @@ async function loadTextures(paths) {
   }
 
   return Promise.all(paths.map(loadTexture));
+}
+
+async function loadSprites(spriteConfigs) {
+  return Promise.all(
+    spriteConfigs.map(async (sprite) => ({
+      ...sprite,
+      label: sprite.label ?? "Untitled Page",
+      texture: await loadTexture(sprite.icon ?? DEFAULT_SPRITE_ICON)
+    }))
+  );
 }
 
 function loadTexture(path) {
