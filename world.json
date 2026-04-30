@@ -43,8 +43,8 @@
     {
       "x": 6.5,
       "y": 4.5,
-      "label": "Example Dot Com",
-      "url": "https://example.com"
+      "label": "Same-Origin Info",
+      "url": "info.html"
     }
   ],
   "player": {
