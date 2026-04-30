@@ -1,16 +1,284 @@
+const FOV_PLANE = 0.66;
+const MOUSE_SENSITIVITY = 0.0025;
+const WALL_SHADE = 0.72;
+
 export async function initEngine(canvas, config) {
   const ctx = canvas.getContext("2d");
-  const width = config.settings?.renderWidth ?? canvas.width;
-  const height = config.settings?.renderHeight ?? canvas.height;
+  const { map, settings } = config;
+  const width = settings.renderWidth;
+  const height = settings.renderHeight;
+  const keys = new Set();
+  const zBuffer = new Float64Array(width);
+  const textures = await loadTextures(config.textures ?? []);
+  const player = createPlayer(config.player);
+  let lastTime = performance.now();
+  let mouseDelta = 0;
+  let overlayOpen = false;
 
   canvas.width = width;
   canvas.height = height;
+  canvas.style.imageRendering = "pixelated";
 
-  ctx.fillStyle = "#151515";
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "#33ff33";
-  ctx.font = "12px Courier New, monospace";
-  ctx.textAlign = "center";
-  ctx.fillText("Adventure Site", width / 2, height / 2 - 8);
-  ctx.fillText("Phase 1 scaffold loaded", width / 2, height / 2 + 10);
+  const onKeyDown = (event) => {
+    keys.add(event.key.toLowerCase());
+  };
+  const onKeyUp = (event) => {
+    keys.delete(event.key.toLowerCase());
+  };
+  const onMouseMove = (event) => {
+    if (document.pointerLockElement === canvas && !overlayOpen) {
+      mouseDelta += event.movementX;
+    }
+  };
+  const onCanvasClick = () => {
+    canvas.requestPointerLock?.();
+  };
+
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("click", onCanvasClick);
+
+  function renderScene() {
+    drawSkyFloor(ctx, width, height);
+    castWalls(ctx, map, textures, player, width, height, zBuffer);
+  }
+
+  function frame(now) {
+    const deltaTime = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    overlayOpen = false;
+    updatePlayer(player, map, settings, keys, deltaTime, mouseDelta, overlayOpen);
+    mouseDelta = 0;
+    renderScene();
+
+    requestAnimationFrame(frame);
+  }
+
+  renderScene();
+  requestAnimationFrame(frame);
+}
+
+function createPlayer(start) {
+  const angle = start.dir ?? 0;
+  const dirX = Math.cos(angle);
+  const dirY = Math.sin(angle);
+
+  return {
+    x: start.x,
+    y: start.y,
+    dirX,
+    dirY,
+    planeX: -dirY * FOV_PLANE,
+    planeY: dirX * FOV_PLANE
+  };
+}
+
+function updatePlayer(player, map, settings, keys, deltaTime, mouseDelta, overlayOpen) {
+  if (overlayOpen) {
+    return;
+  }
+
+  const moveStep = settings.moveSpeed * deltaTime;
+  const rotateStep = settings.rotSpeed * deltaTime;
+
+  if (keys.has("arrowleft")) {
+    rotate(player, -rotateStep);
+  }
+  if (keys.has("arrowright")) {
+    rotate(player, rotateStep);
+  }
+  if (mouseDelta !== 0) {
+    rotate(player, mouseDelta * MOUSE_SENSITIVITY);
+  }
+
+  let moveX = 0;
+  let moveY = 0;
+
+  if (keys.has("w")) {
+    moveX += player.dirX * moveStep;
+    moveY += player.dirY * moveStep;
+  }
+  if (keys.has("s")) {
+    moveX -= player.dirX * moveStep;
+    moveY -= player.dirY * moveStep;
+  }
+  if (keys.has("a")) {
+    moveX += player.dirY * moveStep;
+    moveY -= player.dirX * moveStep;
+  }
+  if (keys.has("d")) {
+    moveX -= player.dirY * moveStep;
+    moveY += player.dirX * moveStep;
+  }
+
+  moveWithCollision(player, map, moveX, moveY);
+}
+
+function moveWithCollision(player, map, moveX, moveY) {
+  const nextX = player.x + moveX;
+  const nextY = player.y + moveY;
+
+  if (isEmpty(map, nextX, player.y)) {
+    player.x = nextX;
+  }
+  if (isEmpty(map, player.x, nextY)) {
+    player.y = nextY;
+  }
+}
+
+function isEmpty(map, x, y) {
+  const cellX = Math.floor(x);
+  const cellY = Math.floor(y);
+  return map[cellY]?.[cellX] === 0;
+}
+
+function rotate(player, angle) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const oldDirX = player.dirX;
+  const oldPlaneX = player.planeX;
+
+  player.dirX = player.dirX * cos - player.dirY * sin;
+  player.dirY = oldDirX * sin + player.dirY * cos;
+  player.planeX = player.planeX * cos - player.planeY * sin;
+  player.planeY = oldPlaneX * sin + player.planeY * cos;
+}
+
+function drawSkyFloor(ctx, width, height) {
+  ctx.fillStyle = "#24242a";
+  ctx.fillRect(0, 0, width, height / 2);
+  ctx.fillStyle = "#111114";
+  ctx.fillRect(0, height / 2, width, height / 2);
+}
+
+function castWalls(ctx, map, textures, player, width, height, zBuffer) {
+  for (let x = 0; x < width; x++) {
+    const cameraX = (2 * x) / width - 1;
+    const rayDirX = player.dirX + player.planeX * cameraX;
+    const rayDirY = player.dirY + player.planeY * cameraX;
+    const hit = traceRay(map, player, rayDirX, rayDirY);
+    const wallHeight = Math.floor(height / hit.distance);
+    const drawStart = Math.max(0, Math.floor(-wallHeight / 2 + height / 2));
+    const drawEnd = Math.min(height - 1, Math.floor(wallHeight / 2 + height / 2));
+    const texture = textures[Math.max(0, hit.wallType - 1)] ?? textures[0];
+    const textureX = getTextureX(texture, hit, player, rayDirX, rayDirY);
+
+    zBuffer[x] = hit.distance;
+    ctx.drawImage(
+      texture.source,
+      textureX,
+      0,
+      1,
+      texture.height,
+      x,
+      drawStart,
+      1,
+      drawEnd - drawStart + 1
+    );
+
+    if (hit.side === 1) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${1 - WALL_SHADE})`;
+      ctx.fillRect(x, drawStart, 1, drawEnd - drawStart + 1);
+    }
+  }
+}
+
+function traceRay(map, player, rayDirX, rayDirY) {
+  let mapX = Math.floor(player.x);
+  let mapY = Math.floor(player.y);
+  const deltaDistX = rayDirX === 0 ? Infinity : Math.abs(1 / rayDirX);
+  const deltaDistY = rayDirY === 0 ? Infinity : Math.abs(1 / rayDirY);
+  const stepX = rayDirX < 0 ? -1 : 1;
+  const stepY = rayDirY < 0 ? -1 : 1;
+  let sideDistX = rayDirX < 0
+    ? (player.x - mapX) * deltaDistX
+    : (mapX + 1 - player.x) * deltaDistX;
+  let sideDistY = rayDirY < 0
+    ? (player.y - mapY) * deltaDistY
+    : (mapY + 1 - player.y) * deltaDistY;
+  let side = 0;
+  let wallType = 0;
+
+  while (wallType === 0) {
+    if (sideDistX < sideDistY) {
+      sideDistX += deltaDistX;
+      mapX += stepX;
+      side = 0;
+    } else {
+      sideDistY += deltaDistY;
+      mapY += stepY;
+      side = 1;
+    }
+
+    wallType = map[mapY]?.[mapX] ?? 1;
+  }
+
+  const distance = side === 0
+    ? (mapX - player.x + (1 - stepX) / 2) / rayDirX
+    : (mapY - player.y + (1 - stepY) / 2) / rayDirY;
+
+  return {
+    mapX,
+    mapY,
+    side,
+    wallType,
+    distance: Math.max(distance, 0.0001)
+  };
+}
+
+function getTextureX(texture, hit, player, rayDirX, rayDirY) {
+  const wallX = hit.side === 0
+    ? player.y + hit.distance * rayDirY
+    : player.x + hit.distance * rayDirX;
+  let textureX = Math.floor((wallX - Math.floor(wallX)) * texture.width);
+
+  if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) {
+    textureX = texture.width - textureX - 1;
+  }
+
+  return textureX;
+}
+
+async function loadTextures(paths) {
+  if (paths.length === 0) {
+    return [createFallbackTexture()];
+  }
+
+  return Promise.all(paths.map(loadTexture));
+}
+
+function loadTexture(path) {
+  return new Promise((resolve) => {
+    const image = new Image();
+
+    image.onload = () => {
+      resolve({
+        source: image,
+        width: image.naturalWidth,
+        height: image.naturalHeight
+      });
+    };
+    image.onerror = () => {
+      resolve(createFallbackTexture());
+    };
+    image.src = path;
+  });
+}
+
+function createFallbackTexture() {
+  const source = document.createElement("canvas");
+  source.width = 64;
+  source.height = 64;
+  const ctx = source.getContext("2d");
+
+  ctx.fillStyle = "#ff00ff";
+  ctx.fillRect(0, 0, 64, 64);
+
+  return {
+    source,
+    width: 64,
+    height: 64
+  };
 }

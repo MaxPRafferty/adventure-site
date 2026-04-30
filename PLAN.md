@@ -75,18 +75,18 @@ adventure-site/
 
 ### Phase 2: Raycaster Engine (engine.js)
 
-- [ ] **2.1** Implement canvas setup: get 2D context, set canvas dimensions to `settings.renderWidth` x `settings.renderHeight`, apply CSS scaling with `image-rendering: pixelated`
-- [ ] **2.2** Implement player state: position (x, y), direction vector (dirX, dirY), camera plane vector (planeX, planeY)
-- [ ] **2.3** Implement input handling: keydown/keyup listeners tracking WASD + E + Escape state in a `keys` object. Mouse movement for look (pointer lock API)
-- [ ] **2.4** Implement player movement: forward/back (W/S) along direction vector, strafe (A/D) perpendicular to direction. Apply `moveSpeed * deltaTime`
-- [ ] **2.5** Implement wall collision: before moving, check `map[Math.floor(newY)][Math.floor(newX)] === 0`. Only move if target cell is empty. Check X and Y axes independently for wall sliding
-- [ ] **2.6** Implement mouse/arrow look: rotate direction vector and camera plane by `rotSpeed * deltaTime`. Use rotation matrix: `newDirX = dirX * cos(angle) - dirY * sin(angle)`, etc.
-- [ ] **2.7** Implement DDA raycasting loop: for each screen column (0 to renderWidth), calculate ray direction, step through grid cells using DDA algorithm, detect wall hit, calculate perpendicular wall distance
-- [ ] **2.8** Implement textured wall rendering: for each ray hit, calculate which column of the wall texture was hit (texture X coordinate). Calculate wall strip height from distance. Use `drawImage()` to draw a 1-pixel-wide vertical strip from the texture to the screen column
-- [ ] **2.9** Implement z-buffer: allocate `Float64Array(renderWidth)`, store perpendicular wall distance for each column after raycasting. This array is used later for sprite clipping
-- [ ] **2.10** Implement texture loading: load all images from `config.textures[]` as `Image` objects. Wait for all to load before starting game loop. On load error, create a 64x64 magenta canvas as fallback texture
-- [ ] **2.11** Implement sky/floor: fill top half with dark gray (sky), bottom half with darker gray (floor) before drawing walls. Simple solid colors, no texture mapping
-- [ ] **2.12** Implement game loop: `requestAnimationFrame` callback that calculates deltaTime, processes input, clears canvas, draws sky/floor, runs raycaster, renders sprites, renders minimap. Track FPS for debugging
+- [x] **2.1** Implement canvas setup: get 2D context, set canvas dimensions to `settings.renderWidth` x `settings.renderHeight`, apply CSS scaling with `image-rendering: pixelated`
+- [x] **2.2** Implement player state: position (x, y), direction vector (dirX, dirY), camera plane vector (planeX, planeY)
+- [x] **2.3** Implement input handling: keydown/keyup listeners tracking WASD + E + Escape state in a `keys` object. Mouse movement for look (pointer lock API)
+- [x] **2.4** Implement player movement: forward/back (W/S) along direction vector, strafe (A/D) perpendicular to direction. Apply `moveSpeed * deltaTime`
+- [x] **2.5** Implement wall collision: before moving, check `map[Math.floor(newY)][Math.floor(newX)] === 0`. Only move if target cell is empty. Check X and Y axes independently for wall sliding
+- [x] **2.6** Implement mouse/arrow look: rotate direction vector and camera plane by `rotSpeed * deltaTime`. Use rotation matrix: `newDirX = dirX * cos(angle) - dirY * sin(angle)`, etc.
+- [x] **2.7** Implement DDA raycasting loop: for each screen column (0 to renderWidth), calculate ray direction, step through grid cells using DDA algorithm, detect wall hit, calculate perpendicular wall distance
+- [x] **2.8** Implement textured wall rendering: for each ray hit, calculate which column of the wall texture was hit (texture X coordinate). Calculate wall strip height from distance. Use `drawImage()` to draw a 1-pixel-wide vertical strip from the texture to the screen column
+- [x] **2.9** Implement z-buffer: allocate `Float64Array(renderWidth)`, store perpendicular wall distance for each column after raycasting. This array is used later for sprite clipping
+- [x] **2.10** Implement texture loading: load all images from `config.textures[]` as `Image` objects. Wait for all to load before starting game loop. On load error, create a 64x64 magenta canvas as fallback texture
+- [x] **2.11** Implement sky/floor: fill top half with dark gray (sky), bottom half with darker gray (floor) before drawing walls. Simple solid colors, no texture mapping
+- [x] **2.12** Implement game loop: `requestAnimationFrame` callback that calculates deltaTime, processes input, clears canvas, draws sky/floor, runs raycaster, renders sprites, renders minimap. Track FPS for debugging
 - [ ] **2.13** Verify: WASD movement, mouse look, textured walls render correctly, collision works, no clipping through walls
 
 ### Phase 3: Sprite Rendering (engine.js)

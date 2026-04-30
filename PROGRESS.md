@@ -55,9 +55,22 @@ Created the first implementation files:
 - `sprites/webpage.png` placeholder 64x64 PNG webpage icon
 - `pages/welcome.html` local content page for the Welcome sprite
 
+### Phase 2 Raycaster Engine — 2026-04-30
+
+Implemented the core `engine.js` renderer:
+
+- Canvas setup from config render dimensions
+- Player position, direction vector, and camera plane
+- WASD movement, arrow-key look, pointer-lock mouse look
+- Axis-separated wall collision for sliding along walls
+- DDA raycasting over the configured map
+- Per-column textured wall strips using `drawImage()`
+- Per-column z-buffer for later sprite clipping
+- Texture loading with 64x64 magenta fallback textures
+- Solid sky/floor pass and requestAnimationFrame game loop
+
 ## What Has NOT Been Done
 
-- Raycaster engine is not implemented yet
 - Sprite rendering is not implemented yet
 - CRT overlay behavior/styling is not implemented yet
 - Config validation and tests are not implemented yet
@@ -75,4 +88,4 @@ Created the first implementation files:
 
 ## Next Step
 
-Phase 2: Raycaster Engine — implement canvas setup, player movement, collision, DDA raycasting, texture loading, and the game loop.
+Finish Phase 2 verification in-browser, then continue to Phase 3: sprite rendering.
