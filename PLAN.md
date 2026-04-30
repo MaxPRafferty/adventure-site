@@ -66,12 +66,12 @@ adventure-site/
 
 ### Phase 1: Scaffold
 
-- [ ] **1.1** Create `index.html` with a `<canvas>` element (320x200, scaled to fill viewport via CSS `image-rendering: pixelated`) and `<script type="module">` entry point
-- [ ] **1.2** Create empty module stubs: `engine.js`, `overlay.js`, `config.js` with placeholder exports
-- [ ] **1.3** Create `world.json` with the example config from the design doc (8x7 map, 4 sprites, player start position, settings)
-- [ ] **1.4** Create `textures/` directory with two placeholder 64x64 PNG textures (brick, stone) — can be simple pixel art or solid colors initially
-- [ ] **1.5** Create `sprites/webpage.png` — a simple 64x64 icon representing a webpage (monitor shape, or a document icon)
-- [ ] **1.6** Create `pages/welcome.html` — a simple HTML page with some text content for the "Welcome" sprite
+- [x] **1.1** Create `index.html` with a `<canvas>` element (320x200, scaled to fill viewport via CSS `image-rendering: pixelated`) and `<script type="module">` entry point
+- [x] **1.2** Create empty module stubs: `engine.js`, `overlay.js`, `config.js` with placeholder exports
+- [x] **1.3** Create `world.json` with the example config from the design doc (8x7 map, 4 sprites, player start position, settings)
+- [x] **1.4** Create `textures/` directory with two placeholder 64x64 PNG textures (brick, stone) — can be simple pixel art or solid colors initially
+- [x] **1.5** Create `sprites/webpage.png` — a simple 64x64 icon representing a webpage (monitor shape, or a document icon)
+- [x] **1.6** Create `pages/welcome.html` — a simple HTML page with some text content for the "Welcome" sprite
 
 ### Phase 2: Raycaster Engine (engine.js)
 

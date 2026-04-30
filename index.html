@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adventure Site</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #070707;
+        color: #33ff33;
+        font-family: "Courier New", Courier, monospace;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+      }
+
+      #game {
+        width: min(100vw, 160vh);
+        height: min(100vh, 62.5vw);
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        background: #111;
+      }
+
+      #boot-error {
+        position: fixed;
+        inset: 1rem;
+        display: none;
+        white-space: pre-wrap;
+        color: #ff4d4d;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" width="320" height="200"></canvas>
+    <pre id="boot-error" role="alert"></pre>
+
+    <script type="module">
+      import { loadConfig } from "./config.js";
+      import { initEngine } from "./engine.js";
+
+      const canvas = document.querySelector("#game");
+      const errorEl = document.querySelector("#boot-error");
+
+      try {
+        const config = await loadConfig("world.json");
+        await initEngine(canvas, config);
+      } catch (error) {
+        canvas.hidden = true;
+        errorEl.style.display = "block";
+        errorEl.textContent = `Failed to start adventure-site:\n${error.message}`;
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "map": [
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 2, 0, 0, 2, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 2, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1]
+  ],
+  "textures": [
+    "textures/brick.png",
+    "textures/stone.png"
+  ],
+  "sprites": [
+    {
+      "x": 2.5,
+      "y": 1.5,
+      "label": "Welcome",
+      "file": "pages/welcome.html"
+    },
+    {
+      "x": 5.5,
+      "y": 1.5,
+      "label": "Inline Note",
+      "content": "This page lives directly inside world.json. Edit the config and reload to reshape the adventure."
+    },
+    {
+      "x": 1.5,
+      "y": 5.5,
+      "label": "Example Dot Com",
+      "url": "https://example.com"
+    },
+    {
+      "x": 6.5,
+      "y": 5.5,
+      "label": "Controls",
+      "content": "WASD moves. Mouse or arrow keys look around. Press E near a page to read it. Escape closes the CRT overlay."
+    }
+  ],
+  "player": {
+    "x": 1.5,
+    "y": 1.5,
+    "dir": 0
+  },
+  "settings": {
+    "renderWidth": 320,
+    "renderHeight": 200,
+    "interactDistance": 1.5,
+    "moveSpeed": 3,
+    "rotSpeed": 2
+  }
+}

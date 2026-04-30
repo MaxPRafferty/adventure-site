@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Planning Complete, Implementation Not Started
+## Current Status: Phase 1 Scaffold Complete
 
-All design and engineering review work is done. The repo is initialized and ready for code.
+All design and engineering review work is done. The initial static scaffold is in place and ready for the raycaster engine.
 
 ## What Has Been Done
 
@@ -44,11 +44,24 @@ Full 4-section review of the design:
 
 **Final status:** CLEARED. 8 issues found, all resolved. 0 unresolved decisions. 0 critical gaps.
 
+### Phase 1 Scaffold — 2026-04-30
+
+Created the first implementation files:
+
+- `index.html` with a 320x200 pixelated canvas and ES module entry point
+- `engine.js`, `overlay.js`, and `config.js` placeholder module exports
+- `world.json` with an 8x7 map, two textures, four sprites, player start, and settings
+- `textures/brick.png` and `textures/stone.png` placeholder 64x64 PNG wall textures
+- `sprites/webpage.png` placeholder 64x64 PNG webpage icon
+- `pages/welcome.html` local content page for the Welcome sprite
+
 ## What Has NOT Been Done
 
-- No code written yet (all files in PLAN.md are unimplemented)
+- Raycaster engine is not implemented yet
+- Sprite rendering is not implemented yet
+- CRT overlay behavior/styling is not implemented yet
+- Config validation and tests are not implemented yet
 - No git remote configured
-- No textures or sprite art created
 - No GitHub Pages deployment
 
 ## Artifacts
@@ -62,4 +75,4 @@ Full 4-section review of the design:
 
 ## Next Step
 
-Phase 1: Scaffold — create index.html, module stubs, world.json, placeholder textures, and sprite icon.
+Phase 2: Raycaster Engine — implement canvas setup, player movement, collision, DDA raycasting, texture loading, and the game loop.
