@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Phase 7 Minimap Implemented
+## Current Status: Phase 8 Polish Implemented
 
-All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, config loader validation, config tests, and minimap are in place.
+All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, config loader validation, config tests, minimap, and polish pass are in place.
 
 ## What Has Been Done
 
@@ -128,6 +128,19 @@ Added the optional minimap in `engine.js`:
 - Sprite position dots
 - Player position marker and direction line
 
+### Phase 8 Polish — 2026-04-30
+
+Implemented polish items:
+
+- Retro-styled bordered interaction prompt
+- Initial `LOADING...` canvas splash before image assets finish
+- Desktop keyboard gate for coarse-pointer touch devices
+- Toggleable FPS counter with the F key
+- CRT overlay scanline motion and screen vignette tuning
+- Six configured page sprites in `world.json`
+- Added `pages/design-brief.html` and `pages/build-log.html`
+- Refreshed brick, stone, and webpage placeholder pixel art
+
 ## What Has NOT Been Done
 
 - No git remote configured
@@ -144,4 +157,4 @@ Added the optional minimap in `engine.js`:
 
 ## Next Step
 
-Finish Phase 7 browser verification, then continue to Phase 8 polish.
+Run final Phase 8 playtest, then continue to Phase 9 deploy.

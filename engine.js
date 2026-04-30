@@ -14,6 +14,18 @@ export async function initEngine(canvas, config) {
   const height = settings.renderHeight;
   const keys = new Set();
   const zBuffer = new Float64Array(width);
+
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.imageRendering = "pixelated";
+
+  if (isTouchOnlyDevice()) {
+    drawMobileGate(ctx, width, height);
+    return;
+  }
+
+  drawLoading(ctx, width, height);
+
   const textures = await loadTextures(config.textures ?? []);
   const sprites = await loadSprites(config.sprites ?? []);
   const player = createPlayer(config.player);
@@ -21,10 +33,11 @@ export async function initEngine(canvas, config) {
   let mouseDelta = 0;
   let overlayOpen = false;
   let eWasDown = false;
-
-  canvas.width = width;
-  canvas.height = height;
-  canvas.style.imageRendering = "pixelated";
+  let fWasDown = false;
+  let showFps = false;
+  let fps = 0;
+  let fpsElapsed = 0;
+  let fpsFrames = 0;
 
   const onKeyDown = (event) => {
     if (event.key === "Escape" && isOverlayOpen()) {
@@ -67,21 +80,39 @@ export async function initEngine(canvas, config) {
 
     const nearbySprite = findNearbySprite(sprites, player, settings.interactDistance);
     const ePressed = keys.has("e");
+    const fPressed = keys.has("f");
 
     if (ePressed && !eWasDown && nearbySprite && !overlayOpen) {
       openOverlay(nearbySprite);
       overlayOpen = isOverlayOpen();
     }
+    if (fPressed && !fWasDown) {
+      showFps = !showFps;
+    }
 
     eWasDown = ePressed;
+    fWasDown = fPressed;
+    fpsElapsed += deltaTime;
+    fpsFrames += 1;
+    if (fpsElapsed >= 0.5) {
+      fps = Math.round(fpsFrames / fpsElapsed);
+      fpsElapsed = 0;
+      fpsFrames = 0;
+    }
+
     renderScene();
     drawInteractionPrompt(ctx, nearbySprite, width, height, overlayOpen);
+    drawFps(ctx, fps, width, showFps);
 
     requestAnimationFrame(frame);
   }
 
   renderScene();
   requestAnimationFrame(frame);
+}
+
+function isTouchOnlyDevice() {
+  return matchMedia("(pointer: coarse)").matches && !matchMedia("(hover: hover)").matches;
 }
 
 function createPlayer(start) {
@@ -175,6 +206,27 @@ function drawSkyFloor(ctx, width, height) {
   ctx.fillRect(0, 0, width, height / 2);
   ctx.fillStyle = "#111114";
   ctx.fillRect(0, height / 2, width, height / 2);
+}
+
+function drawLoading(ctx, width, height) {
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#33ff33";
+  ctx.font = "14px Courier New, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("LOADING...", width / 2, height / 2);
+}
+
+function drawMobileGate(ctx, width, height) {
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#33ff33";
+  ctx.font = "11px Courier New, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("This game requires a keyboard.", width / 2, height / 2 - 8);
+  ctx.fillText("Visit on desktop.", width / 2, height / 2 + 8);
 }
 
 function castWalls(ctx, map, textures, player, width, height, zBuffer) {
@@ -293,8 +345,26 @@ function drawInteractionPrompt(ctx, sprite, width, height, overlayOpen) {
   ctx.textBaseline = "bottom";
   ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
   ctx.fillRect(22, height - 24, width - 44, 16);
+  ctx.strokeStyle = "rgba(51, 255, 51, 0.7)";
+  ctx.strokeRect(22.5, height - 23.5, width - 45, 15);
   ctx.fillStyle = "#33ff33";
   ctx.fillText(text, width / 2, height - 12);
+  ctx.restore();
+}
+
+function drawFps(ctx, fps, width, showFps) {
+  if (!showFps) {
+    return;
+  }
+
+  ctx.save();
+  ctx.font = "9px Courier New, monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
+  ctx.fillRect(width - 56, 8, 48, 13);
+  ctx.fillStyle = "#ffff66";
+  ctx.fillText(`${fps} FPS`, width - 12, 10);
   ctx.restore();
 }
 

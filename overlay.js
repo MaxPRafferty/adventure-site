@@ -126,6 +126,15 @@ function injectStyles() {
           rgba(0, 0, 0, 0) 5px
         );
       mix-blend-mode: screen;
+      animation: crt-scan 7s linear infinite;
+    }
+
+    .crt-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(51, 255, 51, 0.06) 0%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.42) 100%);
     }
 
     .crt-header {
@@ -163,6 +172,15 @@ function injectStyles() {
       outline: 0;
       font: 15px/1.55 "Courier New", Courier, monospace;
       letter-spacing: 0;
+    }
+
+    @keyframes crt-scan {
+      from {
+        transform: translateY(0);
+      }
+      to {
+        transform: translateY(5px);
+      }
     }
   `;
 

@@ -146,14 +146,14 @@ adventure-site/
 
 ### Phase 8: Polish
 
-- [ ] **8.1** Add "Press E to read" interaction prompt with retro-styled text
-- [ ] **8.2** Add a loading screen / splash while textures load ("LOADING..." in retro font)
-- [ ] **8.3** Refine CRT overlay: tune scanline opacity, glow intensity, screen curvature, typing sound (optional)
-- [ ] **8.4** Add mobile detection gate: if touch device, show "This game requires a keyboard. Visit on desktop." message instead of game
-- [ ] **8.5** Populate world.json with 5-6 interesting pages using `file` and `content` sources
-- [ ] **8.6** Create `pages/` content: 2-3 local HTML pages with fun/interesting text content
-- [ ] **8.7** Pixel art pass: improve wall textures and sprite icon if initial placeholders are too rough
-- [ ] **8.8** Add FPS counter (toggleable with F key) for debugging
+- [x] **8.1** Add "Press E to read" interaction prompt with retro-styled text
+- [x] **8.2** Add a loading screen / splash while textures load ("LOADING..." in retro font)
+- [x] **8.3** Refine CRT overlay: tune scanline opacity, glow intensity, screen curvature, typing sound (optional)
+- [x] **8.4** Add mobile detection gate: if touch device, show "This game requires a keyboard. Visit on desktop." message instead of game
+- [x] **8.5** Populate world.json with 5-6 interesting pages using `file` and `content` sources
+- [x] **8.6** Create `pages/` content: 2-3 local HTML pages with fun/interesting text content
+- [x] **8.7** Pixel art pass: improve wall textures and sprite icon if initial placeholders are too rough
+- [x] **8.8** Add FPS counter (toggleable with F key) for debugging
 - [ ] **8.9** Final playtest: walk the entire map, interact with every sprite, verify no visual glitches
 
 ### Phase 9: Deploy

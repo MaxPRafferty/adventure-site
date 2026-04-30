@@ -17,22 +17,34 @@
       "file": "pages/welcome.html"
     },
     {
-      "x": 5.5,
+      "x": 4.5,
       "y": 1.5,
-      "label": "Inline Note",
-      "content": "This page lives directly inside world.json. Edit the config and reload to reshape the adventure."
+      "label": "Design Brief",
+      "file": "pages/design-brief.html"
+    },
+    {
+      "x": 6.5,
+      "y": 2.5,
+      "label": "Controls",
+      "content": "WASD moves. Mouse or arrow keys look around. Press E near a page to read it. Escape closes the CRT overlay. Press F to toggle the FPS counter."
     },
     {
       "x": 1.5,
       "y": 5.5,
-      "label": "Example Dot Com",
-      "url": "https://example.com"
+      "label": "Config Manual",
+      "content": "The whole space is defined in world.json. Map value 0 is floor. Map value 1 uses textures/brick.png. Map value 2 uses textures/stone.png. Add a sprite with x, y, label, and content/file/url, then reload."
+    },
+    {
+      "x": 5.5,
+      "y": 5.5,
+      "label": "Build Log",
+      "file": "pages/build-log.html"
     },
     {
       "x": 6.5,
-      "y": 5.5,
-      "label": "Controls",
-      "content": "WASD moves. Mouse or arrow keys look around. Press E near a page to read it. Escape closes the CRT overlay."
+      "y": 4.5,
+      "label": "Example Dot Com",
+      "url": "https://example.com"
     }
   ],
   "player": {
