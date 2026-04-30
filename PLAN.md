@@ -115,12 +115,12 @@ adventure-site/
 
 ### Phase 5: Config Loader (config.js)
 
-- [ ] **5.1** Implement `loadConfig(path)`: fetch the JSON file, parse it, validate required fields (map, player). Return parsed config object. Throw descriptive error on missing fields or malformed JSON
-- [ ] **5.2** Implement map validation: check map is a 2D array, all rows same length, all values are integers >= 0, border cells are walls (optional but helpful warning)
-- [ ] **5.3** Implement `resolveContent(sprite)`: check for `content` field first (return directly), then `file` (fetch local file, return text), then `url` (fetch remote, parse with DOMParser, return innerText). Return error message string on any failure (never throw, never return empty)
-- [ ] **5.4** Implement default merging: if `settings` is missing fields, fill in defaults (renderWidth: 320, renderHeight: 200, interactDistance: 1.5, moveSpeed: 3, rotSpeed: 2). If `sprites` is missing, default to empty array
-- [ ] **5.5** Wire config into engine: `index.html` entry point calls `loadConfig('world.json')`, passes result to engine init, which sets up the map, loads textures, positions sprites, places player
-- [ ] **5.6** Implement config load error display: if config fails to load/parse, show a plain DOM error message instead of a blank screen. Include the error details so the user knows what to fix in world.json
+- [x] **5.1** Implement `loadConfig(path)`: fetch the JSON file, parse it, validate required fields (map, player). Return parsed config object. Throw descriptive error on missing fields or malformed JSON
+- [x] **5.2** Implement map validation: check map is a 2D array, all rows same length, all values are integers >= 0, border cells are walls (optional but helpful warning)
+- [x] **5.3** Implement `resolveContent(sprite)`: check for `content` field first (return directly), then `file` (fetch local file, return text), then `url` (fetch remote, parse with DOMParser, return innerText). Return error message string on any failure (never throw, never return empty)
+- [x] **5.4** Implement default merging: if `settings` is missing fields, fill in defaults (renderWidth: 320, renderHeight: 200, interactDistance: 1.5, moveSpeed: 3, rotSpeed: 2). If `sprites` is missing, default to empty array
+- [x] **5.5** Wire config into engine: `index.html` entry point calls `loadConfig('world.json')`, passes result to engine init, which sets up the map, loads textures, positions sprites, places player
+- [x] **5.6** Implement config load error display: if config fails to load/parse, show a plain DOM error message instead of a blank screen. Include the error details so the user knows what to fix in world.json
 - [ ] **5.7** Verify: edit world.json (add a sprite, change player start, modify map), reload browser, confirm changes appear in-game
 
 ### Phase 6: Tests (config.test.js)

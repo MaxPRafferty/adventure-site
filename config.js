@@ -7,17 +7,67 @@ const DEFAULT_SETTINGS = {
 };
 
 export async function loadConfig(path = "world.json") {
-  const response = await fetch(path);
+  let response;
+
+  try {
+    response = await fetch(path);
+  } catch (error) {
+    throw new Error(`Could not load config at ${path}: ${error.message}`);
+  }
 
   if (!response.ok) {
     throw new Error(`Could not load config at ${path}: ${response.status} ${response.statusText}`);
   }
 
-  const config = await response.json();
+  let config;
+
+  try {
+    config = await response.json();
+  } catch (error) {
+    throw new Error(`Could not parse JSON in ${path}: ${error.message}`);
+  }
+
+  return normalizeConfig(config);
+}
+
+export async function resolveContent(sprite) {
+  if (Object.hasOwn(sprite, "content")) {
+    return nonEmptyText(sprite.content, "Content field is empty.");
+  }
+
+  if (sprite.file) {
+    return fetchText(sprite.file);
+  }
+
+  if (sprite.url) {
+    return fetchText(sprite.url);
+  }
+
+  return "No content configured for this page.";
+}
+
+function normalizeConfig(config) {
+  if (!isObject(config)) {
+    throw new Error("Config must be a JSON object.");
+  }
+
+  validateMap(config.map);
+  validatePlayer(config.player, config.map);
+
+  if (config.textures !== undefined && !Array.isArray(config.textures)) {
+    throw new Error("Config field 'textures' must be an array when provided.");
+  }
+
+  if (config.sprites !== undefined && !Array.isArray(config.sprites)) {
+    throw new Error("Config field 'sprites' must be an array when provided.");
+  }
+
+  const sprites = (config.sprites ?? []).map(validateSprite);
 
   return {
     ...config,
-    sprites: config.sprites ?? [],
+    textures: config.textures ?? [],
+    sprites,
     settings: {
       ...DEFAULT_SETTINGS,
       ...config.settings
@@ -25,26 +75,96 @@ export async function loadConfig(path = "world.json") {
   };
 }
 
-export async function resolveContent(sprite) {
-  if (sprite.content) {
-    return sprite.content;
+function validateMap(map) {
+  if (!Array.isArray(map) || map.length === 0) {
+    throw new Error("Config field 'map' is required and must be a non-empty 2D array.");
   }
 
-  if (sprite.file) {
-    const response = await fetch(sprite.file);
-    return response.ok
-      ? htmlToText(await response.text())
-      : `Could not load ${sprite.file}: ${response.status} ${response.statusText}`;
+  if (!Array.isArray(map[0]) || map[0].length === 0) {
+    throw new Error("Config field 'map' must contain non-empty rows.");
   }
 
-  if (sprite.url) {
-    const response = await fetch(sprite.url);
-    return response.ok
-      ? htmlToText(await response.text())
-      : `Could not load ${sprite.url}: ${response.status} ${response.statusText}`;
+  const width = map[0].length;
+
+  map.forEach((row, y) => {
+    if (!Array.isArray(row)) {
+      throw new Error(`Map row ${y} must be an array.`);
+    }
+    if (row.length !== width) {
+      throw new Error(`Map row ${y} has length ${row.length}; expected ${width}.`);
+    }
+
+    row.forEach((cell, x) => {
+      if (!Number.isInteger(cell) || cell < 0) {
+        throw new Error(`Map cell (${x}, ${y}) must be an integer >= 0.`);
+      }
+    });
+  });
+
+  warnIfBorderIsOpen(map);
+}
+
+function warnIfBorderIsOpen(map) {
+  const maxY = map.length - 1;
+  const maxX = map[0].length - 1;
+  const borderOpen = map.some((row, y) => row.some((cell, x) => {
+    const isBorder = x === 0 || y === 0 || x === maxX || y === maxY;
+    return isBorder && cell === 0;
+  }));
+
+  if (borderOpen) {
+    console.warn("world.json map border contains empty cells; rays may escape the intended world.");
+  }
+}
+
+function validatePlayer(player, map) {
+  if (!isObject(player)) {
+    throw new Error("Config field 'player' is required and must be an object.");
   }
 
-  return "No content configured for this page.";
+  if (!Number.isFinite(player.x) || !Number.isFinite(player.y)) {
+    throw new Error("Player fields 'x' and 'y' are required numbers.");
+  }
+
+  if (player.dir !== undefined && !Number.isFinite(player.dir)) {
+    throw new Error("Player field 'dir' must be a number when provided.");
+  }
+
+  const cellX = Math.floor(player.x);
+  const cellY = Math.floor(player.y);
+
+  if (map[cellY]?.[cellX] !== 0) {
+    throw new Error("Player start position must be inside an empty map cell.");
+  }
+}
+
+function validateSprite(sprite, index) {
+  if (!isObject(sprite)) {
+    throw new Error(`Sprite ${index} must be an object.`);
+  }
+
+  if (!Number.isFinite(sprite.x) || !Number.isFinite(sprite.y)) {
+    throw new Error(`Sprite ${index} fields 'x' and 'y' are required numbers.`);
+  }
+
+  return {
+    ...sprite,
+    label: sprite.label ?? `Page ${index + 1}`
+  };
+}
+
+async function fetchText(path) {
+  try {
+    const response = await fetch(path);
+
+    if (!response.ok) {
+      return `Could not load ${path}: ${response.status} ${response.statusText}`;
+    }
+
+    return nonEmptyText(htmlToText(await response.text()), `No readable text found in ${path}.`);
+  } catch (error) {
+    return `Could not load ${path}: ${error.message}`;
+  }
 }
 
 function htmlToText(html) {
@@ -53,5 +173,14 @@ function htmlToText(html) {
   }
 
   const document = new DOMParser().parseFromString(html, "text/html");
-  return document.body.innerText.trim() || html;
+  return document.body.innerText?.trim() || document.body.textContent?.trim() || html;
+}
+
+function nonEmptyText(value, fallback) {
+  const text = String(value ?? "").trim();
+  return text || fallback;
+}
+
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }

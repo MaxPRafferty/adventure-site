@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Phase 4 CRT Overlay Implemented
+## Current Status: Phase 5 Config Loader Implemented
 
-All design and engineering review work is done. The raycaster, sprite rendering, and CRT overlay implementation are in place and ready for browser verification.
+All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, and config loader validation are in place and ready for browser verification and tests.
 
 ## What Has Been Done
 
@@ -92,9 +92,22 @@ Implemented the reading overlay in `overlay.js`:
 - Escape key closes the overlay and engine movement pauses while it is open
 - Local and remote HTML content now resolves to readable text via `DOMParser`
 
+### Phase 5 Config Loader — 2026-04-30
+
+Implemented config loading and validation in `config.js`:
+
+- Fetch and JSON parse errors include the config path and underlying failure
+- Required `map` and `player` fields are validated before engine startup
+- Map validation enforces non-empty rectangular rows and integer cells >= 0
+- Open border cells log a warning because rays can escape the intended world
+- Player start must be numeric and inside an empty map cell
+- Optional `textures`, `sprites`, and `settings` are normalized with defaults
+- Sprite positions are validated and labels get a fallback
+- `resolveContent()` preserves content/file/url priority, extracts HTML text, and returns readable error strings instead of throwing
+
 ## What Has NOT Been Done
 
-- Config validation and tests are not implemented yet
+- Config tests are not implemented yet
 - No git remote configured
 - No GitHub Pages deployment
 
@@ -109,4 +122,4 @@ Implemented the reading overlay in `overlay.js`:
 
 ## Next Step
 
-Finish Phase 4 verification in-browser, then continue to Phase 5: config loader validation.
+Finish Phase 5 verification in-browser, then continue to Phase 6: config tests.
