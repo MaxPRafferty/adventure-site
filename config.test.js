@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { afterEach, describe, test } from "node:test";
+import { loadConfig, resolveContent } from "./config.js";
+
+const originalFetch = globalThis.fetch;
+const originalDOMParser = globalThis.DOMParser;
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  globalThis.DOMParser = originalDOMParser;
+});
+
+describe("loadConfig", () => {
+  test("valid JSON with all fields parses correctly", async () => {
+    mockJsonFetch({
+      map: closedMap(),
+      textures: ["textures/brick.png"],
+      sprites: [{ x: 1.5, y: 1.5, label: "Example", content: "Hello world" }],
+      player: { x: 1.5, y: 1.5, dir: 0.25 },
+      settings: { renderWidth: 160, moveSpeed: 4 }
+    });
+
+    const config = await loadConfig("world.json");
+
+    assert.equal(config.map.length, 3);
+    assert.deepEqual(config.textures, ["textures/brick.png"]);
+    assert.equal(config.sprites[0].label, "Example");
+    assert.equal(config.player.dir, 0.25);
+    assert.equal(config.settings.renderWidth, 160);
+    assert.equal(config.settings.renderHeight, 200);
+    assert.equal(config.settings.moveSpeed, 4);
+  });
+
+  test("missing optional fields still load with defaults", async () => {
+    mockJsonFetch({
+      map: closedMap(),
+      player: { x: 1.5, y: 1.5 }
+    });
+
+    const config = await loadConfig("minimal.json");
+
+    assert.deepEqual(config.textures, []);
+    assert.deepEqual(config.sprites, []);
+    assert.deepEqual(config.settings, {
+      renderWidth: 320,
+      renderHeight: 200,
+      interactDistance: 1.5,
+      moveSpeed: 3,
+      rotSpeed: 2
+    });
+  });
+
+  test("missing required fields throws descriptive error", async () => {
+    mockJsonFetch({
+      player: { x: 1.5, y: 1.5 }
+    });
+
+    await assert.rejects(
+      () => loadConfig("missing-map.json"),
+      /map.*required.*2D array/
+    );
+  });
+
+  test("non-rectangular map throws error", async () => {
+    mockJsonFetch({
+      map: [
+        [1, 1, 1],
+        [1, 0],
+        [1, 1, 1]
+      ],
+      player: { x: 1.5, y: 1.5 }
+    });
+
+    await assert.rejects(
+      () => loadConfig("bad-map.json"),
+      /Map row 1 has length 2; expected 3/
+    );
+  });
+});
+
+describe("resolveContent", () => {
+  test("sprite with content field returns content directly", async () => {
+    const content = await resolveContent({ content: "Hello world" });
+
+    assert.equal(content, "Hello world");
+  });
+
+  test("sprite with file field fetches and returns text", async () => {
+    installDOMParser();
+    mockTextFetch("<h1>Welcome</h1><p>Read me.</p>");
+
+    const content = await resolveContent({ file: "pages/welcome.html" });
+
+    assert.equal(content, "Welcome Read me.");
+  });
+
+  test("sprite with only url fetches and extracts innerText", async () => {
+    installDOMParser();
+    mockTextFetch("<html><body><h1>Remote</h1><p>Page text</p></body></html>");
+
+    const content = await resolveContent({ url: "https://example.com" });
+
+    assert.equal(content, "Remote Page text");
+  });
+
+  test("sprite with both content and url returns content", async () => {
+    globalThis.fetch = async () => {
+      throw new Error("fetch should not be called");
+    };
+
+    const content = await resolveContent({
+      content: "Inline wins",
+      url: "https://example.com"
+    });
+
+    assert.equal(content, "Inline wins");
+  });
+
+  test("fetch failure returns error message string and does not throw", async () => {
+    globalThis.fetch = async () => {
+      throw new Error("network down");
+    };
+
+    const content = await resolveContent({ file: "missing.html" });
+
+    assert.match(content, /Could not load missing\.html: network down/);
+  });
+});
+
+function closedMap() {
+  return [
+    [1, 1, 1],
+    [1, 0, 1],
+    [1, 1, 1]
+  ];
+}
+
+function mockJsonFetch(json) {
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => json
+  });
+}
+
+function mockTextFetch(text) {
+  globalThis.fetch = async () => ({
+    ok: true,
+    text: async () => text
+  });
+}
+
+function installDOMParser() {
+  globalThis.DOMParser = class {
+    parseFromString(html) {
+      const text = html
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      return {
+        body: {
+          innerText: text,
+          textContent: text
+        }
+      };
+    }
+  };
+}

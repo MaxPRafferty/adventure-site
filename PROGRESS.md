@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Phase 5 Config Loader Implemented
+## Current Status: Phase 6 Config Tests Implemented
 
-All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, and config loader validation are in place and ready for browser verification and tests.
+All design and engineering review work is done. The raycaster, sprite rendering, CRT overlay, config loader validation, and config tests are in place.
 
 ## What Has Been Done
 
@@ -105,9 +105,22 @@ Implemented config loading and validation in `config.js`:
 - Sprite positions are validated and labels get a fallback
 - `resolveContent()` preserves content/file/url priority, extracts HTML text, and returns readable error strings instead of throwing
 
+### Phase 6 Config Tests — 2026-04-30
+
+Added `config.test.js` with Node built-in test coverage:
+
+- Valid full config loading
+- Optional field defaults
+- Missing required map failure
+- Non-rectangular map failure
+- Inline content priority
+- Local file content fetch and text extraction
+- Remote URL content fetch and text extraction
+- Content-over-URL resolution order
+- Fetch failure returning an error string instead of throwing
+
 ## What Has NOT Been Done
 
-- Config tests are not implemented yet
 - No git remote configured
 - No GitHub Pages deployment
 
@@ -122,4 +135,4 @@ Implemented config loading and validation in `config.js`:
 
 ## Next Step
 
-Finish Phase 5 verification in-browser, then continue to Phase 6: config tests.
+Run final Phase 6 verification, then continue to optional Phase 7 minimap or Phase 8 polish.

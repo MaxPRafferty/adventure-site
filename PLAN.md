@@ -125,17 +125,17 @@ adventure-site/
 
 ### Phase 6: Tests (config.test.js)
 
-- [ ] **6.1** Set up test file using Node built-in test runner (`import { test, describe } from 'node:test'`)
-- [ ] **6.2** Test `loadConfig()`: valid JSON with all fields parses correctly
-- [ ] **6.3** Test `loadConfig()`: missing optional fields (icon, settings) still load with defaults
-- [ ] **6.4** Test `loadConfig()`: missing required fields (map, player) throws descriptive error
-- [ ] **6.5** Test `loadConfig()`: non-rectangular map throws error
-- [ ] **6.6** Test `resolveContent()`: sprite with `content` field returns content directly
-- [ ] **6.7** Test `resolveContent()`: sprite with `file` field fetches and returns text
-- [ ] **6.8** Test `resolveContent()`: sprite with only `url` field fetches and extracts innerText via DOMParser
-- [ ] **6.9** Test `resolveContent()`: sprite with both `content` and `url` returns content (resolution order)
-- [ ] **6.10** Test `resolveContent()`: fetch failure returns error message string, does not throw
-- [ ] **6.11** Verify: `node --test config.test.js` passes all tests
+- [x] **6.1** Set up test file using Node built-in test runner (`import { test, describe } from 'node:test'`)
+- [x] **6.2** Test `loadConfig()`: valid JSON with all fields parses correctly
+- [x] **6.3** Test `loadConfig()`: missing optional fields (icon, settings) still load with defaults
+- [x] **6.4** Test `loadConfig()`: missing required fields (map, player) throws descriptive error
+- [x] **6.5** Test `loadConfig()`: non-rectangular map throws error
+- [x] **6.6** Test `resolveContent()`: sprite with `content` field returns content directly
+- [x] **6.7** Test `resolveContent()`: sprite with `file` field fetches and returns text
+- [x] **6.8** Test `resolveContent()`: sprite with only `url` field fetches and extracts innerText via DOMParser
+- [x] **6.9** Test `resolveContent()`: sprite with both `content` and `url` returns content (resolution order)
+- [x] **6.10** Test `resolveContent()`: fetch failure returns error message string, does not throw
+- [x] **6.11** Verify: `node --test config.test.js` passes all tests
 
 ### Phase 7: Minimap (engine.js, optional)
 
