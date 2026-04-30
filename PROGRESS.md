@@ -1,8 +1,8 @@
 # Adventure Site — Progress
 
-## Current Status: Phase 3 Sprite Rendering Implemented
+## Current Status: Phase 4 CRT Overlay Implemented
 
-All design and engineering review work is done. The raycaster and sprite rendering implementation are in place and ready for browser verification before the CRT overlay phase.
+All design and engineering review work is done. The raycaster, sprite rendering, and CRT overlay implementation are in place and ready for browser verification.
 
 ## What Has Been Done
 
@@ -81,9 +81,19 @@ Implemented sprite rendering in `engine.js`:
 - Canvas interaction prompt for nearby sprites
 - Debounced E-key handler wired to `openOverlay(nearbySprite)`
 
+### Phase 4 CRT Overlay — 2026-04-30
+
+Implemented the reading overlay in `overlay.js`:
+
+- Lazy-created full-screen DOM overlay with dialog semantics
+- CRT styling with green monospace text, glow, dark screen, rounded screen edge, and scanlines
+- `openOverlay(sprite)` sets overlay state, exits pointer lock, resolves sprite content, and focuses the scrollable text area
+- `closeOverlay()` hides and clears the overlay
+- Escape key closes the overlay and engine movement pauses while it is open
+- Local and remote HTML content now resolves to readable text via `DOMParser`
+
 ## What Has NOT Been Done
 
-- CRT overlay behavior/styling is not implemented yet
 - Config validation and tests are not implemented yet
 - No git remote configured
 - No GitHub Pages deployment
@@ -99,4 +109,4 @@ Implemented sprite rendering in `engine.js`:
 
 ## Next Step
 
-Finish Phase 3 verification in-browser, then continue to Phase 4: CRT overlay.
+Finish Phase 4 verification in-browser, then continue to Phase 5: config loader validation.

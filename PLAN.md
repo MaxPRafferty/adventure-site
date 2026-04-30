@@ -104,13 +104,13 @@ adventure-site/
 
 ### Phase 4: CRT Overlay (overlay.js)
 
-- [ ] **4.1** Create overlay DOM structure: an absolutely-positioned full-screen `<div>` with `display: none` by default. Contains a scrollable content area and a close hint ("Press ESC to close")
-- [ ] **4.2** Implement CRT CSS styling: monospace font (Courier New or similar), green text on black (`#33ff33` on `#000`), `text-shadow` for phosphor glow (`0 0 5px #33ff33, 0 0 10px #33ff33`), slight `border-radius` for screen curvature
-- [ ] **4.3** Implement scanline effect: CSS `::after` pseudo-element with repeating-linear-gradient creating horizontal lines every 2-3px at low opacity. Optionally animate with a slow vertical scroll for CRT flicker
-- [ ] **4.4** Implement `openOverlay(sprite)`: set `overlayOpen = true`, show the overlay div, call `resolveContent(sprite)` to get text, populate the content area. Disable pointer lock
-- [ ] **4.5** Implement `closeOverlay()`: set `overlayOpen = false`, hide the overlay div, clear content. Re-enable pointer lock
-- [ ] **4.6** Implement Escape key handler: if overlay is open and Escape is pressed, call `closeOverlay()`
-- [ ] **4.7** Implement scroll behavior: overlay content area should be scrollable with arrow keys or mouse wheel while overlay is open
+- [x] **4.1** Create overlay DOM structure: an absolutely-positioned full-screen `<div>` with `display: none` by default. Contains a scrollable content area and a close hint ("Press ESC to close")
+- [x] **4.2** Implement CRT CSS styling: monospace font (Courier New or similar), green text on black (`#33ff33` on `#000`), `text-shadow` for phosphor glow (`0 0 5px #33ff33, 0 0 10px #33ff33`), slight `border-radius` for screen curvature
+- [x] **4.3** Implement scanline effect: CSS `::after` pseudo-element with repeating-linear-gradient creating horizontal lines every 2-3px at low opacity. Optionally animate with a slow vertical scroll for CRT flicker
+- [x] **4.4** Implement `openOverlay(sprite)`: set `overlayOpen = true`, show the overlay div, call `resolveContent(sprite)` to get text, populate the content area. Disable pointer lock
+- [x] **4.5** Implement `closeOverlay()`: set `overlayOpen = false`, hide the overlay div, clear content. Re-enable pointer lock
+- [x] **4.6** Implement Escape key handler: if overlay is open and Escape is pressed, call `closeOverlay()`
+- [x] **4.7** Implement scroll behavior: overlay content area should be scrollable with arrow keys or mouse wheel while overlay is open
 - [ ] **4.8** Verify: overlay opens with CRT aesthetic, text is readable, scanlines look authentic, scrolling works, Escape closes cleanly, movement resumes after close
 
 ### Phase 5: Config Loader (config.js)

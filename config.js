@@ -33,16 +33,25 @@ export async function resolveContent(sprite) {
   if (sprite.file) {
     const response = await fetch(sprite.file);
     return response.ok
-      ? response.text()
+      ? htmlToText(await response.text())
       : `Could not load ${sprite.file}: ${response.status} ${response.statusText}`;
   }
 
   if (sprite.url) {
     const response = await fetch(sprite.url);
     return response.ok
-      ? response.text()
+      ? htmlToText(await response.text())
       : `Could not load ${sprite.url}: ${response.status} ${response.statusText}`;
   }
 
   return "No content configured for this page.";
+}
+
+function htmlToText(html) {
+  if (typeof DOMParser === "undefined") {
+    return html;
+  }
+
+  const document = new DOMParser().parseFromString(html, "text/html");
+  return document.body.innerText.trim() || html;
 }

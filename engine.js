@@ -1,4 +1,4 @@
-import { isOverlayOpen, openOverlay } from "./overlay.js";
+import { closeOverlay, isOverlayOpen, openOverlay } from "./overlay.js";
 
 const FOV_PLANE = 0.66;
 const MOUSE_SENSITIVITY = 0.0025;
@@ -25,6 +25,10 @@ export async function initEngine(canvas, config) {
   canvas.style.imageRendering = "pixelated";
 
   const onKeyDown = (event) => {
+    if (event.key === "Escape" && isOverlayOpen()) {
+      closeOverlay();
+    }
+
     keys.add(event.key.toLowerCase());
   };
   const onKeyUp = (event) => {
